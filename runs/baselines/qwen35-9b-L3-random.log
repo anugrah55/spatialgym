@@ -28,3 +28,24 @@ L3 closest         seed=53005 score=1.0 steps=11 looks=0
 L3 count           seed=53007 score=1.0 steps=5 looks=3 
 L3 rotation        seed=53005 score=0.0 steps=1 looks=0 
 L3 closest         seed=53004 score=0.0 steps=12 looks=2 
+L3 rotation        seed=53001 score=0.0 steps=4 looks=2 
+L3 count           seed=53005 score=0.0 steps=8 looks=4 
+L3 count           seed=53004 score=1.0 steps=7 looks=4 
+L3 count           seed=53006 score=None steps=None looks=None BadRequestError('Error code: 400 - Provider returned error')
+L3 taller_pair     seed=53000 score=1.0 steps=4 looks=1 
+L3 taller_pair     seed=53004 score=1.0 steps=1 looks=0 
+L3 rotation        seed=53007 score=0.0 steps=3 looks=0 
+L3 taller_pair     seed=53001 score=1.0 steps=10 looks=1 
+L3 rotation        seed=53000 score=0.6 steps=11 looks=1 
+L3 taller_pair     seed=53002 score=0.0 steps=4 looks=0 
+L3 taller_pair     seed=53006 score=1.0 steps=6 looks=0 
+L3 taller_pair     seed=53007 score=1.0 steps=4 looks=0 
+L3 taller_pair     seed=53005 score=1.0 steps=6 looks=1 
+L3 rotation        seed=53006 score=0.4 steps=9 looks=2 
+L3 rotation        seed=53002 score=0.9 steps=6 looks=1 
+L3 rotation        seed=53004 score=0.0 steps=12 looks=0 
+<cell>:23: RuntimeWarning: invalid value encountered in multiply
+<cell>:34: RuntimeWarning: invalid value encountered in multiply
+L3 rotation        seed=53003 score=0.0 steps=12 looks=0 
+L3 closest         seed=53003 score=1.0 steps=6 looks=1 
+L3 taller_pair     seed=53003 score=0.0 steps=12 looks=0 

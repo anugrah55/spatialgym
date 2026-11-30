@@ -1,0 +1,184 @@
+{
+ "gemma-4-31b": {
+  "by_level": {
+   "0": {
+    "distance": 0.56875,
+    "direction_pair": 0.625,
+    "closest": 0.875,
+    "count": 0.75,
+    "rotation": 0.5,
+    "taller_pair": 1.0,
+    "_mean": 0.7197916666666666,
+    "_se": 0.062125822898879045,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.64625,
+    "direction_pair": 0.375,
+    "closest": 1.0,
+    "count": 0.625,
+    "rotation": 0.1125,
+    "taller_pair": 1.0,
+    "_mean": 0.6264583333333333,
+    "_se": 0.0673382548474368,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.85,
+    "direction_pair": 0.375,
+    "closest": 0.875,
+    "count": 0.5,
+    "rotation": 0.525,
+    "taller_pair": 0.875,
+    "_mean": 0.6666666666666666,
+    "_se": 0.06579662770609213,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.8175,
+    "direction_pair": 0.0,
+    "closest": 0.875,
+    "count": 0.125,
+    "rotation": 0.575,
+    "taller_pair": 0.875,
+    "_mean": 0.5445833333333333,
+    "_se": 0.06984085146314388,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.6627,
+  "mean_steps": 2.796875,
+  "mean_looks": 0.7447916666666666
+ },
+ "guessing": {
+  "by_level": {
+   "0": {
+    "distance": 0.11374999999999999,
+    "direction_pair": 0.0,
+    "closest": 0.0,
+    "count": 0.0,
+    "rotation": 0.325,
+    "taller_pair": 0.25,
+    "_mean": 0.11479166666666667,
+    "_se": 0.041809672588131015,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.0,
+    "direction_pair": 0.0,
+    "closest": 0.0,
+    "count": 0.125,
+    "rotation": 0.275,
+    "taller_pair": 0.0,
+    "_mean": 0.06666666666666667,
+    "_se": 0.032661672798195124,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.025,
+    "direction_pair": 0.125,
+    "closest": 0.0,
+    "count": 0.125,
+    "rotation": 0.025,
+    "taller_pair": 0.0,
+    "_mean": 0.049999999999999996,
+    "_se": 0.029475317237328165,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.22625,
+    "direction_pair": 0.0,
+    "closest": 0.0,
+    "count": 0.0,
+    "rotation": 0.225,
+    "taller_pair": 0.125,
+    "_mean": 0.09604166666666668,
+    "_se": 0.03716068661540221,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 1.0,
+  "mean_looks": 0.0
+ },
+ "qwen35-9b-L3-random": {
+  "by_level": {
+   "3": {
+    "distance": 0.9028571428571429,
+    "direction_pair": 0.375,
+    "closest": 0.625,
+    "count": 0.5714285714285714,
+    "rotation": 0.2375,
+    "taller_pair": 0.75,
+    "_mean": 0.57,
+    "_se": 0.07,
+    "_n": 46
+   }
+  },
+  "episodes": 46,
+  "cost_usd": 0.2814,
+  "mean_steps": 5.695652173913044,
+  "mean_looks": 0.7391304347826086
+ },
+ "scripted-expert": {
+  "by_level": {
+   "0": {
+    "distance": 0.92875,
+    "direction_pair": 1.0,
+    "closest": 1.0,
+    "count": 1.0,
+    "rotation": 1.0,
+    "taller_pair": 1.0,
+    "_mean": 0.988125,
+    "_se": 0.007223976589521689,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.9025000000000001,
+    "direction_pair": 1.0,
+    "closest": 1.0,
+    "count": 0.875,
+    "rotation": 1.0,
+    "taller_pair": 0.625,
+    "_mean": 0.9004166666666666,
+    "_se": 0.040236400651055326,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.83375,
+    "direction_pair": 1.0,
+    "closest": 1.0,
+    "count": 1.0,
+    "rotation": 0.9625,
+    "taller_pair": 0.875,
+    "_mean": 0.9452083333333333,
+    "_se": 0.024150440107536485,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.915,
+    "direction_pair": 1.0,
+    "closest": 1.0,
+    "count": 0.875,
+    "rotation": 1.0,
+    "taller_pair": 0.625,
+    "_mean": 0.9025,
+    "_se": 0.0402898408608888,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 1.0,
+  "mean_looks": 1.5833333333333333
+ },
+ "selfplay/gemma-designer_vs_qwen35-9b": {
+  "rounds": 1,
+  "verdicts": {
+   "verified": 1
+  },
+  "solver_mean_on_verified": 1.0
+ }
+}
