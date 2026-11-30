@@ -20,7 +20,7 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "env"))
 
-from spatialgym import SpatialGymCore  # noqa: E402
+from spatialgym import Budget, SpatialGymCore  # noqa: E402
 from spatialgym.render import render  # noqa: E402
 from spatialgym.core import sample_task, LEVELS  # noqa: E402
 from spatialgym.kernel import TOOLS_DOC  # noqa: E402
@@ -91,7 +91,8 @@ def build_dataset(n: int, levels, families=None, seed_base=TRAIN_SEED_BASE):
         tools = LEVELS[level]["tools"]
         note = ("The camera pose of view 1 is NOT given." if task.hidden_pose else
                 "View 0 is the reference for look(): turn=0.")
-        text = (f"{TOOLS_DOC}\nTools mode: {tools}. Budget: 12 tool calls, 6 look() calls (each look costs 0.02 "
+        max_steps = Budget().max_steps
+        text = (f"{TOOLS_DOC}\nTools mode: {tools}. Budget: {max_steps} tool calls, 6 look() calls (each look costs 0.02 "
                 f"reward, each call after the first costs 0.01).\n{note}\nYou start with {len(imgs)} view(s) "
                 f"(attached, in order).\n\nTASK: {task.question}\nANSWER FORMAT: {task.answer_format}")
         rows.append({"prompt": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": text}],

@@ -26,9 +26,12 @@ LEVELS = {
 }
 
 
+import os as _os
+
+
 @dataclass
 class Budget:
-    max_steps: int = 12
+    max_steps: int = int(_os.environ.get("SPATIALGYM_MAX_STEPS", "12"))
     max_looks: int = 6
     look_cost: float = 0.02
     step_cost: float = 0.01
@@ -143,8 +146,11 @@ class SpatialGymCore:
                         truncated=True)
             parts.append("[budget exhausted] no answer submitted; episode finished.")
         else:
-            parts.append(f"[budget] {self.budget.max_steps - self.steps} steps and "
-                         f"{self.budget.max_looks - n_looks} looks left.")
+            left = self.budget.max_steps - self.steps
+            parts.append(f"[budget] {left} steps and {self.budget.max_looks - n_looks} looks left.")
+            if left == 1:
+                parts.append("[warning] Your NEXT cell is the LAST one: it must call answer(...) with your best "
+                             "estimate, or the episode ends with no score.")
         self.history.append({"code": code, "stdout": res.get("stdout"), "error": res.get("error")})
         if self.done:
             self.close()
