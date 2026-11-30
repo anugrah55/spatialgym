@@ -97,18 +97,36 @@ def _all_visible(scene, cam, names, min_px=60) -> bool:
 
 
 def task_distance(rng, scene: Scene, level: int) -> Optional[Task]:
+    """Two distances in one question; score = product of their MRAs (guessing floor ~0.1)."""
     objs = named_objects(scene)
-    a, b = rng.choice(len(objs), 2, replace=False)
-    A, B = objs[a], objs[b]
-    gt = floor_dist(A, B)
-    cam = default_view(rng)
-    if level == 0 and not _all_visible(scene, cam, [A.name, B.name]):
+    if len(objs) < 3:
         return None
-    q = (f"What is the distance in metres between the {A.name} and the {B.name}, "
-         f"measured between the centres of their footprints on the floor?")
-    return Task("distance", q, "a number in metres, e.g. answer(2.4)", gt,
-                lambda ans: mra(_num(ans), gt), [cam], meta={"a": A.name, "b": B.name})
+    pairs = []
+    for _ in range(20):
+        a, b = rng.choice(len(objs), 2, replace=False)
+        key = tuple(sorted((int(a), int(b))))
+        if key not in [tuple(sorted(p)) for p in pairs]:
+            pairs.append((int(a), int(b)))
+        if len(pairs) == 2:
+            break
+    if len(pairs) < 2:
+        return None
+    (A, B), (C, D) = [(objs[i], objs[j]) for i, j in pairs]
+    gt = [floor_dist(A, B), floor_dist(C, D)]
+    cam = default_view(rng)
+    if level == 0 and not _all_visible(scene, cam, [A.name, B.name, C.name, D.name]):
+        return None
+    q = (f"Measured between the centres of their footprints on the floor, (1) what is the distance in metres "
+         f"between the {A.name} and the {B.name}, and (2) between the {C.name} and the {D.name}?")
 
+    def score(ans):
+        if isinstance(ans, str):
+            ans = json.loads(ans)
+        ans = list(ans)
+        return mra(_num(ans[0]), gt[0]) * mra(_num(ans[1]), gt[1])
+
+    return Task("distance", q, "a list of two numbers in metres, in the order asked, e.g. answer([2.4, 1.1])", gt,
+                score, [cam], meta={"pairs": [[A.name, B.name], [C.name, D.name]]})
 
 QUADRANTS = ["front-right", "front-left", "back-left", "back-right"]
 
@@ -180,33 +198,44 @@ def task_closest(rng, scene: Scene, level: int) -> Optional[Task]:
 
 
 def task_count(rng, scene: Scene, level: int) -> Optional[Task]:
+    """Count two shapes at once; both counts must be exact (guessing floor ~0.05)."""
     objs = named_objects(scene)
     by_shape: Dict[str, List] = {}
     for o in objs:
         by_shape.setdefault(o.name.split()[-1], []).append(o)
-    cands = [s for s, L in by_shape.items() if len(L) >= 2]
-    if not cands:
+    shapes = [s for s in by_shape if len(by_shape[s]) >= 1]
+    multi = [s for s in shapes if len(by_shape[s]) >= 2]
+    if len(shapes) < 2 or not multi:
         return None
-    shape = cands[int(rng.integers(len(cands)))]
-    gt = len(by_shape[shape])
+    s1 = multi[int(rng.integers(len(multi)))]
+    rest = [s for s in shapes if s != s1]
+    s2 = rest[int(rng.integers(len(rest)))]
     if level >= 2 and rng.uniform() < 0.7:
-        # lookalikes: give two objects of the counted shape the same colour, so they can only be
-        # told apart (and not double counted across views) by where they are in 3D.
-        a, b = rng.choice(len(by_shape[shape]), 2, replace=False)
-        A, B = by_shape[shape][a], by_shape[shape][b]
+        # lookalikes: two objects of the counted shape share a colour, so they can only be told apart
+        # (and not double counted across views) by where they are in 3D.
+        a, b = rng.choice(len(by_shape[s1]), 2, replace=False)
+        A, B = by_shape[s1][a], by_shape[s1][b]
         B.color, B.name = A.color, A.name
     cam = default_view(rng)
     vp = visible_pixels(scene, cam)
-    hidden = sum(vp[o.name] < 40 for o in by_shape[shape])
+    hidden = sum(vp[o.name] < 40 for s in (s1, s2) for o in by_shape[s])
     if level >= 1 and hidden == 0:
-        return None  # at level >= 1 at least one is hidden from the first view
-    plural = {"cube": "cubes", "sphere": "spheres", "cylinder": "cylinders", "plank": "planks"}[shape]
-    q = f"How many {plural} are there in the whole scene? Some may be hidden from the first view."
-    return Task("count", q, "an integer, e.g. answer(3)", gt,
-                lambda ans: float(_num(ans) is not None and round(_num(ans)) == gt), [cam],
-                meta={"shape": shape, "hidden_in_first_view": hidden,
-                      "lookalikes": len({o.name for o in by_shape[shape]}) < gt})
+        return None  # at level >= 1 at least one counted object is hidden from the first view
+    plural = {"cube": "cubes", "sphere": "spheres", "cylinder": "cylinders", "plank": "planks"}
+    gt = {plural[s1]: len(by_shape[s1]), plural[s2]: len(by_shape[s2])}
+    q = (f"How many {plural[s1]} and how many {plural[s2]} are there in the whole scene? "
+         f"Some may be hidden from the first view.")
+    fmt = 'a dict, e.g. answer({"' + plural[s1] + '": 2, "' + plural[s2] + '": 1})'
 
+    def score(ans):
+        if isinstance(ans, str):
+            ans = json.loads(ans)
+        got = {_norm(k): _num(v) for k, v in dict(ans).items()}
+        return float(all(got.get(_norm(k)) is not None and round(got[_norm(k)]) == v for k, v in gt.items()))
+
+    return Task("count", q, fmt, gt, score, [cam],
+                meta={"shapes": [s1, s2], "hidden_in_first_view": hidden,
+                      "lookalikes": len({o.name for o in by_shape[s1]}) < len(by_shape[s1])})
 
 def task_rotation(rng, scene: Scene, level: int) -> Optional[Task]:
     el = float(rng.uniform(18, 32))
@@ -231,27 +260,29 @@ def task_rotation(rng, scene: Scene, level: int) -> Optional[Task]:
 
 
 def task_taller_pair(rng, scene: Scene, level: int) -> Optional[Task]:
-    """Real-world height comparison where perspective can mislead."""
+    """Three real-world height comparisons; all must be right (guessing floor 1/8)."""
     objs = named_objects(scene)
     if len(objs) < 4:
         return None
     cam = default_view(rng)
-    pairs = []
-    order = rng.permutation(len(objs))
-    for i in range(0, len(order) - 1, 2):
-        A, B = objs[order[i]], objs[order[i + 1]]
-        if max(A.height, B.height) < 1.2 * min(A.height, B.height):
-            return None
+    pairs, seen = [], set()
+    for _ in range(60):
+        i, j = (int(x) for x in rng.choice(len(objs), 2, replace=False))
+        A, B = objs[i], objs[j]
+        if (min(i, j), max(i, j)) in seen or max(A.height, B.height) < 1.2 * min(A.height, B.height):
+            continue
+        seen.add((min(i, j), max(i, j)))
         pairs.append((A, B))
-        if len(pairs) == 2:
+        if len(pairs) == 3:
             break
-    if len(pairs) < 2:
+    if len(pairs) < 3:
         return None
     gts = {f"{A.name} vs {B.name}": (A.name if A.height > B.height else B.name) for A, B in pairs}
-    q = ("Answer two comparisons about real-world height (not how tall they look in the image): "
+    q = ("Answer three comparisons about real-world height (not how tall they look in the image): "
          + "; ".join(f"which is taller, the {A.name} or the {B.name}?" for A, B in pairs))
     keys = list(gts)
-    fmt = 'a dict from comparison to the taller object, e.g. answer({"' + keys[0] + '": "...", "' + keys[1] + '": "..."})'
+    fmt = ('a dict from comparison to the taller object, e.g. answer({"' + keys[0] + '": "...", "'
+           + keys[1] + '": "...", "' + keys[2] + '": "..."})')
 
     def score(ans):
         if isinstance(ans, str):
@@ -260,7 +291,6 @@ def task_taller_pair(rng, scene: Scene, level: int) -> Optional[Task]:
         return float(all(got.get(_norm(k)) == _norm(v) for k, v in gts.items()))
 
     return Task("taller_pair", q, fmt, gts, score, [cam])
-
 
 FAMILIES = {
     "distance": task_distance,

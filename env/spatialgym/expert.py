@@ -75,14 +75,15 @@ def _q(s: str) -> str:
 
 def expert_cells(family: str, meta: dict, question: str) -> List[str]:
     if family == "distance":
-        a, b = meta["a"], meta["b"]
+        pairs = meta["pairs"]
         return [PRELUDE + f'''
 idx = [0]
-A, B = locate({_q(a)}, idx), locate({_q(b)}, idx)
-if A is None or B is None:
+names = {sorted({n for p in pairs for n in p})!r}
+loc = {{n: locate(n, idx) for n in names}}
+if any(v is None for v in loc.values()):
     idx = survey()
-    A, B = locate({_q(a)}, idx), locate({_q(b)}, idx)
-answer(float(np.linalg.norm(A["xz"] - B["xz"])))
+    loc = {{n: locate(n, idx) for n in names}}
+answer([float(np.linalg.norm(loc[a]["xz"] - loc[b]["xz"])) for a, b in {pairs!r}])
 ''']
     if family == "closest":
         a = meta["a"]
@@ -113,26 +114,30 @@ print(res)
 answer(res)
 ''']
     if family == "count":
-        shape = meta["shape"]
+        shapes = meta["shapes"]
+        plural = {"cube": "cubes", "sphere": "spheres", "cylinder": "cylinders", "plank": "planks"}
         return [PRELUDE + f'''
 idx = survey(turns=(0, 90, 180, 270), elevation=55, distance=9.0)
-clusters = []  # each: xz running mean + set of views it was seen in
-for i in idx:
-    dets = [c["xz"] for c in world_centroids(i, {_q(shape)})]
-    used = set()
-    for p in dets:
-        # two detections in the same view are always different objects (cannot-link)
-        cand = [(np.linalg.norm(cl["xz"] - p), k) for k, cl in enumerate(clusters)
-                if i not in cl["views"] and k not in used]
-        cand = [c for c in cand if c[0] < 0.9]
-        if cand:
-            _, k = min(cand)
-            cl = clusters[k]; m = len(cl["views"])
-            cl["xz"] = (cl["xz"] * m + p) / (m + 1); cl["views"].add(i); used.add(k)
-        else:
-            clusters.append({{"xz": p, "views": {{i}}}}); used.add(len(clusters) - 1)
-print(sum(len(c["views"]) for c in clusters), "detections ->", len(clusters), "objects")
-answer(len(clusters))
+def count(shape):
+    clusters = []  # each: xz running mean + set of views it was seen in
+    for i in idx:
+        dets = [c["xz"] for c in world_centroids(i, shape)]
+        used = set()
+        for p in dets:
+            # two detections in the same view are always different objects (cannot-link)
+            cand = [(np.linalg.norm(cl["xz"] - p), k) for k, cl in enumerate(clusters)
+                    if i not in cl["views"] and k not in used]
+            cand = [c for c in cand if c[0] < 0.9]
+            if cand:
+                _, k = min(cand)
+                cl = clusters[k]; m = len(cl["views"])
+                cl["xz"] = (cl["xz"] * m + p) / (m + 1); cl["views"].add(i); used.add(k)
+            else:
+                clusters.append({{"xz": p, "views": {{i}}}}); used.add(len(clusters) - 1)
+    return len(clusters)
+res = {{{plural[shapes[0]]!r}: count({shapes[0]!r}), {plural[shapes[1]]!r}: count({shapes[1]!r})}}
+print(res)
+answer(res)
 ''']
     if family == "rotation":
         return [PRELUDE + r'''
