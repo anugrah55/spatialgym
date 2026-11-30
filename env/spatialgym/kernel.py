@@ -27,15 +27,16 @@ TOOLS_DOC = """\
 Kernel API (variables persist between steps):
   views                  list of RGB images (numpy uint8, HxWx3) you have so far; views[0] is the first view
   show(*items)           attach images to your next observation: view indices or arrays (max 4 per step)
-  look(turn, elevation=25, distance=6.5) -> int
+  look(turn, elevation=25, distance=6.5) -> int   (elevation 5-60 deg, distance 3-12 m)
                          render a NEW view: orbit the camera `turn` degrees counterclockwise (seen from above)
                          from where view 0 was taken, around the scene centre. Costs reward. Returns its index.
   pose(i) -> dict|None   {"turn", "elevation", "distance"} of view i, or None if not given to you
   depth(i) -> HxW float  metric depth along the view axis (metres), inf for sky        [tool]
   points(i) -> HxWx3     camera-frame 3D points: x right, y up, z forward (metres)       [tool]
   to_world(i, pts) -> ..x3  camera-frame points of a known-pose view -> world frame (y up, floor y=0) [tool]
-  segment(i, text) -> list of {"label", "mask", "pixels"}   instance masks of visible objects whose
-                         name contains every word of `text` (e.g. "red", "cylinder", "red cube")  [tool]
+  segment(i, text) -> list of {"label", "mask", "pixels"}   one instance mask per visible object matching
+                         `text` (colour and/or shape words, e.g. "red", "cylinder", "red cube"). Masks carry
+                         no identity: the same object seen in two views is NOT linked for you.  [tool]
   answer(value)          submit your final answer and end the episode
 Allowed imports: numpy (as np is preloaded), math, itertools, collections, heapq, statistics, functools, json.
 The floor is tiled with 0.5 m squares.
@@ -145,8 +146,8 @@ class _Session:
         if not replay and len(self.looks) >= self.spec.max_looks:
             raise RuntimeError(f"look budget exhausted ({self.spec.max_looks} looks)")
         turn, elevation, distance = float(turn), float(elevation), float(distance)
-        if not (5 <= elevation <= 80) or not (3 <= distance <= 12):
-            raise ValueError("elevation must be in [5, 80] and distance in [3, 12]")
+        if not (5 <= elevation <= 60) or not (3 <= distance <= 12):
+            raise ValueError("elevation must be in [5, 60] and distance in [3, 12]")
         cam = self.orbit(turn, elevation, distance)
         self.renders.append(self.render(self.spec.scene, cam))
         self.poses.append({"turn": turn, "elevation": elevation, "distance": distance})
@@ -186,7 +187,9 @@ class _Session:
         r, u, f = self._view(i).camera.basis()
         eye = self._view(i).camera.eye
         p = np.asarray(pts, dtype=np.float64)
-        return eye + p[..., :1] * r + p[..., 1:2] * u + p[..., 2:3] * f
+        with np.errstate(invalid="ignore"):
+            w = eye + p[..., :1] * r + p[..., 1:2] * u + p[..., 2:3] * f
+        return np.where(np.isfinite(p).all(-1, keepdims=True), w, np.inf)
 
     def segment(self, i, text):
         self._need_tools()
@@ -205,7 +208,7 @@ class _Session:
                 inner = m.copy()
                 inner[1:-1, 1:-1] = m[1:-1, 1:-1] & m[:-2, 1:-1] & m[2:, 1:-1] & m[1:-1, :-2] & m[1:-1, 2:]
                 m = inner if inner.sum() > 10 else m
-            out.append({"label": o.name, "mask": m, "pixels": int(m.sum())})
+            out.append({"label": str(text), "mask": m, "pixels": int(m.sum())})
         return out
 
     def show(self, *items):

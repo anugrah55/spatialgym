@@ -26,7 +26,7 @@ cp $W/art/repro/gemma-4-31b-hf-router.json spatial_agent/config/model/
 if [ "$MODE" != "cot" ]; then git submodule update -q --init --recursive; fi
 
 log "python deps"
-pip install -q -r spatial_agent/requirements/requirements-agent.txt >/dev/null
+pip install -q -r spatial_agent/requirements/requirements-agent.txt "pyarrow<20" >/dev/null
 if [ "$MODE" != "cot" ]; then bash $W/art/repro/gpu_setup.sh; fi
 
 log "data: $BENCH"
@@ -54,7 +54,9 @@ else
 fi
 RC=${PIPESTATUS[0]}
 set -e
-log "exit code $RC; uploading"
+log "exit code $RC; redacting secrets, uploading"
+grep -rlE 'hf_[A-Za-z0-9]{20,}' $OUT 2>/dev/null | xargs -r sed -i -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g'
+if grep -rqE 'hf_[A-Za-z0-9]{20,}' $OUT; then log "token still present, refusing to upload"; exit 3; fi
 cp $W/art/repro/job.sh $OUT/ ; git -C $W/SpatialClaw diff > $OUT/applied.patch
 hf upload "$ART_REPO" $OUT runs/$RUN_ID --repo-type dataset --commit-message "run $RUN_ID (rc=$RC)" >/dev/null
 log "done: https://huggingface.co/datasets/$ART_REPO/tree/main/runs/$RUN_ID"

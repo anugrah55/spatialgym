@@ -157,8 +157,8 @@ def task_direction_pair(rng, scene: Scene, level: int) -> Optional[Task]:
     def score(ans):
         if isinstance(ans, str):
             ans = json.loads(ans)
-        got = {_norm(k): _norm(v).replace(" ", "-") for k, v in dict(ans).items()}
-        return float(all(got.get(_norm(k)) == v for k, v in gts.items()))
+        got = {_norm(k): _norm(v) for k, v in dict(ans).items()}
+        return float(all(got.get(_norm(k)) == _norm(v) for k, v in gts.items()))
 
     return Task("direction_pair", q, fmt, gts, score, [default_view(rng)],
                 meta={"stand": S.name, "face": F.name})
@@ -189,6 +189,12 @@ def task_count(rng, scene: Scene, level: int) -> Optional[Task]:
         return None
     shape = cands[int(rng.integers(len(cands)))]
     gt = len(by_shape[shape])
+    if level >= 2 and rng.uniform() < 0.7:
+        # lookalikes: give two objects of the counted shape the same colour, so they can only be
+        # told apart (and not double counted across views) by where they are in 3D.
+        a, b = rng.choice(len(by_shape[shape]), 2, replace=False)
+        A, B = by_shape[shape][a], by_shape[shape][b]
+        B.color, B.name = A.color, A.name
     cam = default_view(rng)
     vp = visible_pixels(scene, cam)
     hidden = sum(vp[o.name] < 40 for o in by_shape[shape])
@@ -198,7 +204,8 @@ def task_count(rng, scene: Scene, level: int) -> Optional[Task]:
     q = f"How many {plural} are there in the whole scene? Some may be hidden from the first view."
     return Task("count", q, "an integer, e.g. answer(3)", gt,
                 lambda ans: float(_num(ans) is not None and round(_num(ans)) == gt), [cam],
-                meta={"shape": shape, "hidden_in_first_view": hidden})
+                meta={"shape": shape, "hidden_in_first_view": hidden,
+                      "lookalikes": len({o.name for o in by_shape[shape]}) < gt})
 
 
 def task_rotation(rng, scene: Scene, level: int) -> Optional[Task]:
