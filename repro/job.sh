@@ -56,7 +56,7 @@ fi
 RC=${PIPESTATUS[0]}
 set -e
 log "exit code $RC; redacting secrets, uploading"
-grep -rlE 'hf_[A-Za-z0-9]{20,}' $OUT 2>/dev/null | xargs -r sed -i -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g'
+grep -rlE 'hf_[A-Za-z0-9]{20,}' $OUT 2>/dev/null | xargs -r sed -i -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g' || true
 if grep -rqE 'hf_[A-Za-z0-9]{20,}' $OUT; then log "token still present, refusing to upload"; exit 3; fi
 cp $W/art/repro/job.sh $OUT/ ; git -C $W/SpatialClaw diff > $OUT/applied.patch
 hf upload "$ART_REPO" $OUT runs/$RUN_ID --repo-type dataset --commit-message "run $RUN_ID (rc=$RC)" >/dev/null

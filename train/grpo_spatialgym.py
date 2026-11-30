@@ -116,6 +116,7 @@ def main():
     ap.add_argument("--push-to", default=None, help="HF model repo to push checkpoints to")
     ap.add_argument("--vllm-gpu-mem", type=float, default=0.35)
     ap.add_argument("--save-steps", type=int, default=50)
+    ap.add_argument("--lora-r", type=int, default=64, help="0 = full fine-tune")
     a = ap.parse_args()
 
     from trl import GRPOConfig, GRPOTrainer
@@ -147,7 +148,14 @@ def main():
         temperature=1.0,
         beta=0.0,
     )
-    trainer = GRPOTrainer(model=a.model, train_dataset=ds, args=cfg, environment_factory=SpatialGymToolEnv)
+    peft_config = None
+    if a.lora_r > 0:
+        from peft import LoraConfig
+
+        peft_config = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.0,
+                                 target_modules="all-linear", task_type="CAUSAL_LM")
+    trainer = GRPOTrainer(model=a.model, train_dataset=ds, args=cfg, environment_factory=SpatialGymToolEnv,
+                          peft_config=peft_config)
     trainer.train()
     trainer.save_model(a.output_dir)
     if a.push_to:

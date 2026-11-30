@@ -6,7 +6,7 @@ RUN_ID=${RUN_ID:-grpo-$(date -u +%Y%m%dT%H%M%S)}
 log(){ echo "[train $(date -u +%H:%M:%S)] $*"; }
 log "deps"
 pip install -q -U "huggingface_hub>=1.0" >/dev/null
-pip install -q "trl[vllm]" datasets trackio pillow "numpy" "openenv-core[core]>=0.3.0" >/dev/null 2>&1 || pip install "trl[vllm]" datasets trackio pillow numpy
+pip install -q "trl[vllm]" peft datasets trackio pillow "numpy" "openenv-core[core]>=0.3.0" >/dev/null 2>&1 || pip install "trl[vllm]" peft datasets trackio pillow numpy
 python -c "import torch,trl,vllm,transformers;print('[train] torch',torch.__version__,'trl',trl.__version__,'vllm',vllm.__version__,'tf',transformers.__version__,'gpu',torch.cuda.get_device_name(0))"
 log "code"
 mkdir -p /work && cd /work
@@ -21,8 +21,8 @@ RC=${PIPESTATUS[0]}
 set -e
 log "rc=$RC; uploading logs (weights only if --push-to was given)"
 rm -rf $OUT/checkpoint-* 2>/dev/null || true
-grep -rlE 'hf_[A-Za-z0-9]{20,}' $OUT 2>/dev/null | xargs -r sed -i -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g'
-find $OUT -name "*.safetensors" -delete
+grep -rlE 'hf_[A-Za-z0-9]{20,}' $OUT 2>/dev/null | xargs -r sed -i -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g' || true
+find $OUT -name "*.safetensors" -delete || true
 hf upload "$ART_REPO" $OUT runs/$RUN_ID --repo-type dataset --commit-message "train $RUN_ID rc=$RC" >/dev/null
 log "done"
 exit $RC

@@ -1,0 +1,17 @@
+192 episodes to run (0 already done)
+L0 closest         seed=50007 score=1.0 steps=1 looks=0 
+L0 closest         seed=50002 score=1.0 steps=2 looks=0 
+L0 distance        seed=50005 score=0.16000000000000003 steps=1 looks=0 
+L0 closest         seed=50000 score=1.0 steps=4 looks=1 
+L0 closest         seed=50005 score=1.0 steps=3 looks=1 
+L0 closest         seed=50004 score=1.0 steps=5 looks=3 
+L0 count           seed=50000 score=1.0 steps=2 looks=3 
+L0 closest         seed=50001 score=1.0 steps=2 looks=0 
+L0 direction_pair  seed=50004 score=1.0 steps=1 looks=0 
+L0 direction_pair  seed=50005 score=1.0 steps=2 looks=0 
+L0 count           seed=50004 score=0.0 steps=1 looks=0 
+L0 count           seed=50001 score=1.0 steps=1 looks=0 
+L0 distance        seed=50002 score=0.36000000000000004 steps=1 looks=0 
+L0 distance        seed=50003 score=0.0 steps=1 looks=0 
+L0 direction_pair  seed=50002 score=0.0 steps=2 looks=0 
+L0 count           seed=50003 score=1.0 steps=1 looks=0 
