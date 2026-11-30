@@ -20,6 +20,17 @@ app = create_app(
 )
 
 
+# Human-facing playground at "/" (the OpenEnv API routes above stay as they are).
+if os.environ.get("SPATIALGYM_PLAYGROUND", "1") == "1":
+    import gradio as gr
+
+    try:
+        from .playground import build_ui
+    except ImportError:
+        from server.playground import build_ui
+    app = gr.mount_gradio_app(app, build_ui(), path="/")
+
+
 def main(host: str = "0.0.0.0", port: int = 8000):
     import uvicorn
 

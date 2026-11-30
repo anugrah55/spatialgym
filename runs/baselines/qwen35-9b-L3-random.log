@@ -1,0 +1,30 @@
+48 episodes to run (0 already done)
+L3 distance        seed=53003 score=0.7200000000000001 steps=3 looks=0 
+L3 direction_pair  seed=53002 score=1.0 steps=2 looks=0 
+L3 distance        seed=53004 score=1.0 steps=4 looks=0 
+L3 distance        seed=53006 score=0.9 steps=3 looks=0 
+L3 distance        seed=53000 score=1.0 steps=2 looks=0 
+L3 distance        seed=53002 score=0.9 steps=6 looks=1 
+L3 distance        seed=53001 score=0.9 steps=7 looks=0 
+L3 direction_pair  seed=53004 score=1.0 steps=6 looks=0 
+L3 direction_pair  seed=53003 score=0.0 steps=3 looks=1 
+L3 direction_pair  seed=53005 score=1.0 steps=2 looks=0 
+L3 direction_pair  seed=53007 score=0.0 steps=1 looks=0 
+L3 closest         seed=53001 score=0.0 steps=5 looks=1 
+L3 distance        seed=53007 score=0.9 steps=10 looks=1 
+<cell>:10: RuntimeWarning: invalid value encountered in multiply
+L3 closest         seed=53006 score=1.0 steps=4 looks=1 
+L3 closest         seed=53007 score=1.0 steps=1 looks=0 
+L3 closest         seed=53000 score=1.0 steps=6 looks=0 
+L3 count           seed=53000 score=1.0 steps=6 looks=2 
+L3 direction_pair  seed=53006 score=0.0 steps=6 looks=0 
+L3 count           seed=53001 score=0.0 steps=1 looks=0 
+L3 closest         seed=53002 score=0.0 steps=7 looks=1 
+L3 count           seed=53002 score=0.0 steps=1 looks=0 
+L3 direction_pair  seed=53000 score=0.0 steps=7 looks=0 
+L3 count           seed=53003 score=1.0 steps=3 looks=3 
+L3 direction_pair  seed=53001 score=0.0 steps=12 looks=0 
+L3 closest         seed=53005 score=1.0 steps=11 looks=0 
+L3 count           seed=53007 score=1.0 steps=5 looks=3 
+L3 rotation        seed=53005 score=0.0 steps=1 looks=0 
+L3 closest         seed=53004 score=0.0 steps=12 looks=2 
