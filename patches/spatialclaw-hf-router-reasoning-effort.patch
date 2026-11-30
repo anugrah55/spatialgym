@@ -1,0 +1,16 @@
+diff --git a/spatial_agent/llm/client.py b/spatial_agent/llm/client.py
+index fae82d5..8569935 100644
+--- a/spatial_agent/llm/client.py
++++ b/spatial_agent/llm/client.py
+@@ -488,6 +488,11 @@ class LLMClient:
+                 }
+             if extra_body:
+                 kwargs["extra_body"] = extra_body
++        elif params.enable_thinking and os.environ.get("SPATIALGYM_REASONING_EFFORT"):
++            # Hosted OpenAI-compatible routers (e.g. HF Inference Providers)
++            # ignore chat_template_kwargs; they switch Gemma-4 thinking on via
++            # reasoning_effort instead. Reproduction deviation, see REPRO.md.
++            kwargs["reasoning_effort"] = os.environ["SPATIALGYM_REASONING_EFFORT"]
+ 
+         return kwargs
+ 
