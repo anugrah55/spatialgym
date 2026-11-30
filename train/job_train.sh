@@ -7,6 +7,9 @@ log(){ echo "[train $(date -u +%H:%M:%S)] $*"; }
 log "deps"
 pip install -q -U "huggingface_hub>=1.0" >/dev/null
 pip install -q "trl[vllm]" peft datasets trackio pillow "numpy" "openenv-core[core]>=0.3.0" >/dev/null 2>&1 || pip install "trl[vllm]" peft datasets trackio pillow numpy
+pip install -q flash-linear-attention causal-conv1d --no-build-isolation >/dev/null 2>&1 || pip install -q flash-linear-attention >/dev/null 2>&1 || echo "[train] WARNING: fla kernels not installed"
+python -c "import fla; print('[train] fla', fla.__version__)" || true
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python -c "import torch,trl,vllm,transformers;print('[train] torch',torch.__version__,'trl',trl.__version__,'vllm',vllm.__version__,'tf',transformers.__version__,'gpu',torch.cuda.get_device_name(0))"
 log "code"
 mkdir -p /work && cd /work

@@ -49,3 +49,4 @@ L3 rotation        seed=53004 score=0.0 steps=12 looks=0
 L3 rotation        seed=53003 score=0.0 steps=12 looks=0 
 L3 closest         seed=53003 score=1.0 steps=6 looks=1 
 L3 taller_pair     seed=53003 score=0.0 steps=12 looks=0 
+L3 distance        seed=53005 score=0.0 steps=11 looks=1 

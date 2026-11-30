@@ -1,1 +1,4 @@
 round 0: verified  family=closest reward=0.0 solver=[1.0, 1.0] 
+round 1: rejected  family=None reward=-0.2 solver=None Expecting ',' delimiter: line 4 column 81 (char 178)
+round 2: verified  family=closest reward=0.0 solver=[1.0, 1.0] 
+round 3: rejected  family=None reward=-0.2 solver=None red cube and wall 1 overlap
