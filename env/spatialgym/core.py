@@ -68,7 +68,7 @@ class SpatialGymCore:
         self.close()
         seed = int(np.random.SeedSequence().entropy % (2**31)) if seed is None else int(seed)
         self.seed, self.level = seed, int(level)
-        scene, task = sample_task(seed, self.level, family)
+        scene, task = getattr(self, "sample_fn", sample_task)(seed, self.level, family)
         self.scene, self.task = scene, task
         self.tools = tools or LEVELS[self.level]["tools"]
         known = [None if (task.hidden_pose and i > 0) else
