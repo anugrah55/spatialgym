@@ -38,17 +38,36 @@ views must be able to solve it. Unfair scenes earn nothing.
 Rules (scenes breaking them are rejected, reward -0.2):
 - 3 to 9 objects; colours from {sorted(COLORS)}; shapes cube, sphere, cylinder, plank.
 - Every object has a different colour.
-- Positions x, z in metres with x^2 + z^2 <= 3.3^2; footprints must not overlap (keep >= 0.25 m apart).
+- Positions x, z in metres with x^2 + z^2 <= 3.3^2.
+- No overlaps: for every two objects, distance between centres >= r1 + r2 + 0.25, where the footprint radius r is
+  cube 0.71*size, sphere 0.71*size, cylinder 0.32*size + 0.07, plank 0.79*size + 0.03.
+  For a wall r = 0.28*length (and only 0.05 m of extra clearance is needed next to a wall).
 - size: 0.3-1.0 (cube edge / sphere diameter / plank length scale / cylinder height scale); yaw in degrees.
 - Up to 3 grey walls: x, z, length 1.0-2.0, height 0.8-1.6, yaw in degrees. Walls may hide objects.
 - family: one of {list(FAMILIES)}. The question itself is generated for you on your scene.
 The first camera looks at the scene centre from +z (azimuth 0), about 6-7 m away, 18-32 deg up.
 
-Reply with ONLY the JSON object.
+Format example (reply with ONLY one JSON object like this):
+{{"objects": [{{"color": "red", "shape": "cube", "x": 0.5, "z": -1.0, "size": 0.6, "yaw": 30}},
+             {{"color": "blue", "shape": "cylinder", "x": -1.2, "z": 0.8, "size": 0.7}}],
+ "walls": [{{"x": 1.0, "z": 0.5, "length": 1.6, "height": 1.3, "yaw": 90}}],
+ "family": "count"}}
 """
 
 
+def _xz(o: Dict[str, Any], what: str):
+    if "x" in o and "z" in o:
+        return float(o["x"]), float(o["z"])
+    if "position" in o and len(o["position"]) >= 2:  # common alias
+        p = o["position"]
+        return float(p[0]), float(p[-1] if len(p) == 2 else p[2])
+    raise ValueError(f"{what}: needs numeric 'x' and 'z'")
+
+
 def _obj_from_spec(o: Dict[str, Any], idx: int) -> Obj:
+    for k in ("color", "shape"):
+        if k not in o:
+            raise ValueError(f"object {idx}: missing '{k}'")
     color, shape = str(o["color"]).lower(), str(o["shape"]).lower()
     if color not in COLORS:
         raise ValueError(f"object {idx}: unknown colour {color!r}")
@@ -67,7 +86,7 @@ def _obj_from_spec(o: Dict[str, Any], idx: int) -> Obj:
     else:
         raise ValueError(f"object {idx}: unknown shape {shape!r}")
     return Obj(name=f"{color} {shape}", shape=kind, color=COLORS[color],
-               pos=(float(o["x"]), float(o["z"])), size=size, yaw=yaw)
+               pos=_xz(o, f"object {idx}"), size=size, yaw=yaw)
 
 
 def build_scene(spec: Dict[str, Any]) -> Tuple[Scene, str]:
@@ -85,7 +104,7 @@ def build_scene(spec: Dict[str, Any]) -> Tuple[Scene, str]:
         L, H = float(w.get("length", 1.5)), float(w.get("height", 1.2))
         if not (1.0 <= L <= 2.0 and 0.8 <= H <= 1.6):
             raise ValueError(f"wall {k}: length 1.0-2.0 and height 0.8-1.6")
-        objs.append(Obj(name=f"wall {k + 1}", shape="box", color=WALL_COLOR, pos=(float(w["x"]), float(w["z"])),
+        objs.append(Obj(name=f"wall {k + 1}", shape="box", color=WALL_COLOR, pos=_xz(w, f"wall {k + 1}"),
                         size=(L, H, 0.12), yaw=math.radians(float(w.get("yaw", 0.0)))))
     for o in objs:
         if math.hypot(*o.pos) > 3.3 + (0.6 if o.name.startswith("wall") else 0):
