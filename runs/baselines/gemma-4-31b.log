@@ -15,3 +15,7 @@ L0 distance        seed=50002 score=0.36000000000000004 steps=1 looks=0
 L0 distance        seed=50003 score=0.0 steps=1 looks=0 
 L0 direction_pair  seed=50002 score=0.0 steps=2 looks=0 
 L0 count           seed=50003 score=1.0 steps=1 looks=0 
+L0 count           seed=50002 score=1.0 steps=4 looks=3 
+L0 closest         seed=50003 score=0.0 steps=1 looks=0 
+L0 count           seed=50007 score=0.0 steps=2 looks=3 
+L0 distance        seed=50007 score=0.03 steps=1 looks=0 
