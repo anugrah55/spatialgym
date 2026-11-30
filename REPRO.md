@@ -28,7 +28,7 @@ benchmarks. What it cannot establish: the 20-benchmark average (59.9 vs 56.7 vs 
 | # | Paper | Here | Why |
 |---|---|---|---|
 | 1 | Gemma4-31B FP8 on self-hosted vLLM | `google/gemma-4-31B-it` via Hugging Face Inference Providers (router) | No H100 budget for self-hosting. Provider quantization is not controlled. |
-| 2 | Thinking via `chat_template_kwargs.enable_thinking` | Thinking via `reasoning_effort` (patch in `patches/`) | Hosted providers ignore `chat_template_kwargs`; verified 0 reasoning tokens without the patch, 200–500 with it. |
+| 2 | Thinking via `chat_template_kwargs.enable_thinking` | Thinking via `reasoning_effort` (patch in `repro/`) | Hosted providers ignore `chat_template_kwargs`; verified 0 reasoning tokens without the patch, 200–500 with it. |
 | 3 | 1,000-sample subset per benchmark | N-sample prefix of the same seed-42 shuffle | Budget. |
 | 4 | Provider not stated | Pinned to `parasail` (FP8, 262K context, the only FP8 provider) | Closest to the paper's FP8 serving; avoids provider mixing. |
 | 5 | Reasoning field `reasoning_content` | Also read `reasoning` (patch) | HF router names the field `reasoning`; only used as a fallback when content is empty. |
@@ -48,8 +48,8 @@ HF dataset `anugrah55/spatialclaw-repro`.
 ## Log
 
 - 2026-11-30: repo cloned, paper read. Gemma-4-31B on the HF router accepts images; thinking turns on only
-  with `reasoning_effort`. HF Jobs confirmed working. SAM3.1 weights are manually gated — access requested by
-  the account owner (pending).
+  with `reasoning_effort`. HF Jobs confirmed working. SAM3.1 weights are manually gated — access has to be requested by
+  the account owner (not yet granted).
 - 2026-11-30: No-tool baselines done on 200 samples each (table above). Thinking verified on: 739-8,670 reasoning
   tokens per sample in the smoke run.
 - 2026-11-30: GPU tool server dry run on A10G: install and DA3 weights fine; stops at the missing SAM3.1 checkpoint as
