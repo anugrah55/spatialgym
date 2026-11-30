@@ -1,0 +1,164 @@
+192 episodes to run (0 already done)
+L0 distance        seed=50003 score=1.0 steps=8 looks=2 
+L0 distance        seed=50007 score=1.0 steps=5 looks=2 
+L0 distance        seed=50005 score=1.0 steps=3 looks=1 
+L0 distance        seed=50000 score=1.0 steps=5 looks=3 
+L0 distance        seed=50006 score=1.0 steps=7 looks=3 
+L0 distance        seed=50004 score=1.0 steps=3 looks=1 
+Process SpawnProcess-9:
+Process SpawnProcess-14:
+Process SpawnProcess-4:
+Process SpawnProcess-12:
+Process SpawnProcess-6:
+Process SpawnProcess-10:
+Process SpawnProcess-13:
+Process SpawnProcess-11:
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+Traceback (most recent call last):
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+EOFError
+EOFError
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+EOFError
+EOFError
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+    msg, payload = conn.recv()
+                   ^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+EOFError
+186 episodes to run (6 already done)
+L0 closest         seed=50007 score=1.0 steps=1 looks=0 
+L0 closest         seed=50005 score=1.0 steps=1 looks=0 
+L0 closest         seed=50002 score=1.0 steps=2 looks=0 
+L0 count           seed=50001 score=0.0 steps=1 looks=0 
+L0 count           seed=50003 score=0.0 steps=1 looks=0 
+L0 count           seed=50005 score=1.0 steps=4 looks=3 
+L0 count           seed=50002 score=1.0 steps=1 looks=0 
+L0 count           seed=50007 score=1.0 steps=3 looks=3 
+L0 closest         seed=50003 score=1.0 steps=3 looks=0 
+L0 count           seed=50000 score=1.0 steps=4 looks=3 
+L0 count           seed=50004 score=1.0 steps=4 looks=3 
+L0 closest         seed=50004 score=1.0 steps=5 looks=1 

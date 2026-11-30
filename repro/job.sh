@@ -28,6 +28,7 @@ if [ "$MODE" != "cot" ]; then git submodule update -q --init --recursive; fi
 log "python deps"
 pip install -q -r spatial_agent/requirements/requirements-agent.txt "pyarrow<20" >/dev/null
 if [ "$MODE" != "cot" ]; then bash $W/art/repro/gpu_setup.sh; fi
+if [ -n "${DRY_GPU:-}" ]; then OUT=$W/out/$RUN_ID; mkdir -p $OUT; bash $W/art/repro/start_gpu_server.sh $OUT; cat $OUT/gpu_server.log | tail -30; exit 0; fi
 
 log "data: $BENCH"
 mkdir -p data

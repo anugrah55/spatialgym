@@ -37,9 +37,13 @@ class Budget:
 def sample_task(seed: int, level: int, family: Optional[str] = None, max_tries: int = 200):
     rng = np.random.default_rng(seed)
     cfg = LEVELS[level]
+    # The family is fixed on the first draw: re-drawing it on every retry would over-weight families that
+    # never reject. One draw per retry is kept so that seeds map to the same scenes as earlier runs.
     fams = [family] if family else list(FAMILIES)
+    fam = None
     for _ in range(max_tries):
-        fam = fams[int(rng.integers(len(fams)))]
+        k = int(rng.integers(len(fams)))
+        fam = fam or fams[k]
         try:
             scene = sample_scene(rng, cfg["scene"])
         except RuntimeError:
