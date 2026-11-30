@@ -1,0 +1,57 @@
+# SpatialGym
+
+**An OpenEnv RL environment for agentic spatial reasoning, built on a reproduction of SpatialClaw (NeurIPS 2026).**
+
+SpatialClaw shows that a VLM agent reasons about 3D space better when it acts by writing Python into a persistent
+kernel full of perception tools, instead of answering directly or calling tools through JSON. The paper is
+training-free and ends with: *"A promising direction for future work is to apply reinforcement learning to improve
+tool selection, coding of geometric operations, and error recovery within the agent loop."*
+SpatialGym is the environment for doing exactly that.
+
+| Piece | Where |
+|---|---|
+| Reproduction of SpatialClaw Table 2 (Gemma4-31B, MindCube + MMSI) | [`REPRO.md`](REPRO.md), [`repro/`](repro/) |
+| The environment (OpenEnv server, client, playground) | [`env/`](env/) |
+| GRPO training with TRL (Qwen3.5-4B, LoRA) | [`train/`](train/) |
+| Results tables (generated from the run files) | [`results/summary.md`](results/summary.md) |
+
+## The environment
+
+- **Code as action.** Each step is one Python cell in a sandboxed, persistent kernel (AST check, restricted builtins,
+  per-cell timeout, process isolation), as in SpatialClaw.
+- **Tools like the paper's.** `depth(i)`, `points(i)`, `to_world(i, pts)`, `segment(i, text)` (masks carry no
+  identity, like SAM3), in `oracle`, `noisy` or `none` mode.
+- **Active perception.** `look(turn, elevation, distance)` renders a new view and costs reward. SpatialClaw's agent
+  can only analyse the frames it is given.
+- **Exact ground truth.** A dependency-free numpy ray tracer renders every view with exact depth and instance ids;
+  scenes are procedurally generated, so there is no data to leak and no limit on episodes.
+- **Six task families.** Paired distances, egocentric direction pairs, closest object, counting two shapes under
+  occlusion with look-alikes, camera rotation between two views (pose hidden), and three real-height comparisons.
+  Every question passes margin checks so the answer is never near a decision boundary.
+- **Guess-resistant scoring.** Products of relative accuracies, pairs that must both be right, free-form names.
+- **Curriculum.** Levels 0-3 add objects, occluding walls, look-alike objects and tool noise.
+- **Self-play.** A designer policy writes scenes as JSON. A verifier accepts a scene only if it is physically valid
+  *and* the scripted expert can solve it through the agent tools; the designer is rewarded when the solver fails on
+  scenes that pass. ([`env/spatialgym/designer.py`](env/spatialgym/designer.py))
+
+## Baselines (192 episodes each, same seeds; mean score per level)
+
+| Agent | L0 | L1 | L2 | L3 |
+|---|---|---|---|---|
+| Guessing from the question text | 0.11 | 0.07 | 0.05 | 0.10 |
+| Gemma-4-31B (paper backbone, thinking) | 0.72 | 0.63 | 0.67 | 0.54 |
+| Scripted expert (tools only) | 0.99 | 0.90 | 0.95 | 0.90 |
+
+Gemma-4-31B uses on average 2.8 of its 12 steps and 0.7 of its 6 camera moves: it answers early instead of gathering
+evidence, which is what it loses on at the occlusion-heavy levels (counting at L3: 0.12; direction pairs at L3: 0.00).
+Full per-family tables: [`results/summary.md`](results/summary.md).
+
+## Quick start
+
+```bash
+cd env && uv venv && uv pip install -e .
+PYTHONPATH=. uvicorn server.app:app --port 8000      # OpenEnv API + playground at http://localhost:8000/
+python -m spatialgym.agent --model google/gemma-4-31B-it:parasail --levels 2 --per-family 4 --out runs/x.jsonl
+```
+
+AI disclosure: built with Claude Code.
