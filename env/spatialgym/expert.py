@@ -12,7 +12,7 @@ from typing import List
 PRELUDE = r'''
 import numpy as np, math, json
 COLORS = ["red","blue","green","yellow","purple","orange","cyan","pink","white","black","brown"]
-SHAPES = ["cube","sphere","cylinder","block"]
+SHAPES = ["cube","sphere","cylinder","plank"]
 
 def world_centroids(i, query):
     """3D floor-centroid and top height of each instance matching `query` in view i (known pose)."""

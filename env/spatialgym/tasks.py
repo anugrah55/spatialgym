@@ -200,7 +200,7 @@ def task_count(rng, scene: Scene, level: int) -> Optional[Task]:
     hidden = sum(vp[o.name] < 40 for o in by_shape[shape])
     if level >= 1 and hidden == 0:
         return None  # at level >= 1 at least one is hidden from the first view
-    plural = {"cube": "cubes", "sphere": "spheres", "cylinder": "cylinders", "block": "blocks"}[shape]
+    plural = {"cube": "cubes", "sphere": "spheres", "cylinder": "cylinders", "plank": "planks"}[shape]
     q = f"How many {plural} are there in the whole scene? Some may be hidden from the first view."
     return Task("count", q, "an integer, e.g. answer(3)", gt,
                 lambda ans: float(_num(ans) is not None and round(_num(ans)) == gt), [cam],

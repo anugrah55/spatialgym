@@ -26,7 +26,7 @@ COLORS = {
     "black": (0.12, 0.12, 0.12),
     "brown": (0.50, 0.32, 0.18),
 }
-SHAPES = ("cube", "sphere", "cylinder", "block")
+SHAPES = ("cube", "sphere", "cylinder", "plank")
 WALL_COLOR = (0.55, 0.57, 0.60)
 
 
@@ -49,7 +49,7 @@ def make_object(rng: np.random.Generator, color: str, shape: str, pos, spec: Sce
     if shape == "cube":
         size, yaw = (s, s, s), float(rng.uniform(0, np.pi / 2))
         kind = "box"
-    elif shape == "block":
+    elif shape == "plank":  # long, low box
         size = (float(rng.uniform(lo, hi) * 1.6), float(rng.uniform(lo, hi) * 0.5), float(rng.uniform(lo, hi) * 0.6))
         yaw, kind = float(rng.uniform(0, np.pi)), "box"
     elif shape == "sphere":

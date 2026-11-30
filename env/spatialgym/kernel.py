@@ -39,7 +39,8 @@ Kernel API (variables persist between steps):
                          no identity: the same object seen in two views is NOT linked for you.  [tool]
   answer(value)          submit your final answer and end the episode
 Allowed imports: numpy (as np is preloaded), math, itertools, collections, heapq, statistics, functools, json.
-The floor is tiled with 0.5 m squares.
+The floor is tiled with 0.5 m squares. Object shapes are cube, sphere, cylinder and plank (a long, low box);
+every object has one colour. Grey wall panels are obstacles, not objects, and are never counted or asked about.
 """
 
 
