@@ -118,11 +118,13 @@ def main():
     ap.add_argument("--vllm-gpu-mem", type=float, default=0.35)
     ap.add_argument("--save-steps", type=int, default=50)
     ap.add_argument("--lora-r", type=int, default=64, help="0 = full fine-tune")
+    ap.add_argument("--seed-offset", type=int, default=0, help="shift training seeds (fresh prompts on resume)")
+    ap.add_argument("--init-adapter", default=None, help="HF repo of a LoRA adapter to continue training from")
     a = ap.parse_args()
 
     from trl import GRPOConfig, GRPOTrainer
 
-    ds = build_dataset(a.n_prompts, [int(x) for x in a.levels.split(",")])
+    ds = build_dataset(a.n_prompts, [int(x) for x in a.levels.split(",")], seed_base=TRAIN_SEED_BASE + a.seed_offset)
     cfg = GRPOConfig(
         output_dir=a.output_dir,
         use_vllm=True,
@@ -150,12 +152,29 @@ def main():
         beta=0.0,
     )
     peft_config = None
-    if a.lora_r > 0:
+    model = a.model
+    if a.init_adapter:
+        import torch
+        from huggingface_hub import snapshot_download
+        from peft import PeftModel
+        from transformers import AutoModelForImageTextToText
+
+        base = AutoModelForImageTextToText.from_pretrained(a.model, dtype=torch.bfloat16)
+        path = snapshot_download(a.init_adapter, ignore_patterns=["completions/*"])
+        model = PeftModel.from_pretrained(base, path, is_trainable=True)
+        print(f"[train] continuing from adapter {a.init_adapter}", flush=True)
+    elif a.lora_r > 0:
         from peft import LoraConfig
 
         peft_config = LoraConfig(r=a.lora_r, lora_alpha=2 * a.lora_r, lora_dropout=0.0,
                                  target_modules="all-linear", task_type="CAUSAL_LM")
-    trainer = GRPOTrainer(model=a.model, train_dataset=ds, args=cfg, environment_factory=SpatialGymToolEnv,
+    if a.init_adapter:  # the processor still comes from the base model
+        from transformers import AutoProcessor
+
+        cfg_proc = AutoProcessor.from_pretrained(a.model)
+    else:
+        cfg_proc = None
+    trainer = GRPOTrainer(model=model, processing_class=cfg_proc, train_dataset=ds, args=cfg, environment_factory=SpatialGymToolEnv,
                           peft_config=peft_config)
     trainer.train()
     trainer.save_model(a.output_dir)
