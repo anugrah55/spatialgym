@@ -103,24 +103,76 @@
   "mean_steps": 1.0,
   "mean_looks": 0.0
  },
+ "qwen35-4b-base-12steps": {
+  "by_level": {
+   "0": {
+    "distance": 0.5,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.625,
+    "rotation": 0.0125,
+    "taller_pair": 0.25,
+    "_mean": 0.3354166666666667,
+    "_se": 0.06857785238735219,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.25,
+    "direction_pair": 0.0,
+    "closest": 0.625,
+    "count": 0.25,
+    "rotation": 0.0,
+    "taller_pair": 0.125,
+    "_mean": 0.20833333333333334,
+    "_se": 0.059238169759886924,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.0,
+    "direction_pair": 0.0,
+    "closest": 0.25,
+    "count": 0.75,
+    "rotation": 0.0,
+    "taller_pair": 0.0,
+    "_mean": 0.16666666666666666,
+    "_se": 0.05436067275445352,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.0,
+    "direction_pair": 0.0,
+    "closest": 0.125,
+    "count": 0.875,
+    "rotation": 0.0,
+    "taller_pair": 0.375,
+    "_mean": 0.22916666666666666,
+    "_se": 0.06130657275434797,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 10.765625,
+  "mean_looks": 2.125
+ },
  "qwen35-9b-L3-random": {
   "by_level": {
    "3": {
-    "distance": 0.9028571428571429,
+    "distance": 0.79,
     "direction_pair": 0.375,
     "closest": 0.625,
     "count": 0.5714285714285714,
     "rotation": 0.2375,
     "taller_pair": 0.75,
-    "_mean": 0.57,
-    "_se": 0.07,
-    "_n": 46
+    "_mean": 0.5578723404255319,
+    "_se": 0.06955982668506525,
+    "_n": 47
    }
   },
-  "episodes": 46,
-  "cost_usd": 0.2814,
-  "mean_steps": 5.695652173913044,
-  "mean_looks": 0.7391304347826086
+  "episodes": 47,
+  "cost_usd": 0.3779,
+  "mean_steps": 5.808510638297872,
+  "mean_looks": 0.7446808510638298
  },
  "scripted-expert": {
   "by_level": {
@@ -175,9 +227,10 @@
   "mean_looks": 1.5833333333333333
  },
  "selfplay/gemma-designer_vs_qwen35-9b": {
-  "rounds": 1,
+  "rounds": 4,
   "verdicts": {
-   "verified": 1
+   "verified": 2,
+   "rejected": 2
   },
   "solver_mean_on_verified": 1.0
  }

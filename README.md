@@ -54,4 +54,11 @@ PYTHONPATH=. uvicorn server.app:app --port 8000      # OpenEnv API + playground 
 python -m spatialgym.agent --model google/gemma-4-31B-it:parasail --levels 2 --per-family 4 --out runs/x.jsonl
 ```
 
+## Known limitations
+
+- **Counting can be partly solved without fusing views.** "Take the largest per-view count over several look()s"
+  works whenever one viewpoint sees every counted object, which is common in these scene sizes (found in a
+  Qwen3.5-4B baseline trace). Requiring that no reachable viewpoint sees them all was tried and rejected: almost
+  every scene has such a viewpoint, so the generator could not produce level-3 counting tasks.
+
 AI disclosure: built with Claude Code.

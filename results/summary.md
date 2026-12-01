@@ -22,13 +22,24 @@ episodes=192, mean steps=2.8, mean looks=0.7, API cost=$0.66
 
 episodes=192, mean steps=1.0, mean looks=0.0, API cost=$0.00
 
+### qwen35-4b-base-12steps
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.50 | 0.12 | 0.50 | 0.62 | 0.01 | 0.25 | 0.34 ± 0.07 |
+| 1 | 48 | 0.25 | 0.00 | 0.62 | 0.25 | 0.00 | 0.12 | 0.21 ± 0.06 |
+| 2 | 48 | 0.00 | 0.00 | 0.25 | 0.75 | 0.00 | 0.00 | 0.17 ± 0.05 |
+| 3 | 48 | 0.00 | 0.00 | 0.12 | 0.88 | 0.00 | 0.38 | 0.23 ± 0.06 |
+
+episodes=192, mean steps=10.8, mean looks=2.1, API cost=$0.00
+
 ### qwen35-9b-L3-random
 
 | Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
 |---|---|---|---|---|---|---|---|---|
-| 3 | 46 | 0.90 | 0.38 | 0.62 | 0.57 | 0.24 | 0.75 | 0.57 ± 0.07 |
+| 3 | 47 | 0.79 | 0.38 | 0.62 | 0.57 | 0.24 | 0.75 | 0.56 ± 0.07 |
 
-episodes=46, mean steps=5.7, mean looks=0.7, API cost=$0.28
+episodes=47, mean steps=5.8, mean looks=0.7, API cost=$0.38
 
 ### scripted-expert
 
@@ -43,5 +54,5 @@ episodes=192, mean steps=1.0, mean looks=1.6, API cost=$0.00
 
 ### Self-play: gemma-designer_vs_qwen35-9b
 
-rounds=1, verdicts={'verified': 1}
-solver mean score on verified designed scenes: 1.00 (first half –, second half 1.00)
+rounds=4, verdicts={'verified': 2, 'rejected': 2}
+solver mean score on verified designed scenes: 1.00 (first half 1.00, second half 1.00)
