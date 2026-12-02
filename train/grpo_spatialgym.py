@@ -120,6 +120,9 @@ def main():
     ap.add_argument("--lora-r", type=int, default=64, help="0 = full fine-tune")
     ap.add_argument("--seed-offset", type=int, default=0, help="shift training seeds (fresh prompts on resume)")
     ap.add_argument("--init-adapter", default=None, help="HF repo of a LoRA adapter to continue training from")
+    ap.add_argument("--beta", type=float, default=0.0, help="KL penalty to the reference policy")
+    ap.add_argument("--mask-truncated", action="store_true",
+                    help="no gradient from completions cut off at max length (they never answer)")
     a = ap.parse_args()
 
     from trl import GRPOConfig, GRPOTrainer
@@ -149,7 +152,8 @@ def main():
         hub_model_id=a.push_to,
         hub_strategy="every_save",
         temperature=1.0,
-        beta=0.0,
+        beta=a.beta,
+        mask_truncated_completions=a.mask_truncated,
     )
     peft_config = None
     model = a.model
