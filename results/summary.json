@@ -226,6 +226,110 @@
   "mean_steps": 1.0,
   "mean_looks": 1.5833333333333333
  },
+ "eval-step75-8steps/qwen35-4b-base": {
+  "by_level": {
+   "0": {
+    "distance": 0.0,
+    "direction_pair": 0.125,
+    "closest": 0.0,
+    "count": 0.375,
+    "rotation": 0.0,
+    "taller_pair": 0.25,
+    "_mean": 0.125,
+    "_se": 0.04824031156174748,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.0,
+    "direction_pair": 0.0,
+    "closest": 0.0,
+    "count": 0.5,
+    "rotation": 0.0,
+    "taller_pair": 0.25,
+    "_mean": 0.125,
+    "_se": 0.04824031156174748,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.0,
+    "direction_pair": 0.0,
+    "closest": 0.0,
+    "count": 0.5,
+    "rotation": 0.0,
+    "taller_pair": 0.25,
+    "_mean": 0.125,
+    "_se": 0.04824031156174748,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.09000000000000001,
+    "direction_pair": 0.0,
+    "closest": 0.0,
+    "count": 0.375,
+    "rotation": 0.075,
+    "taller_pair": 0.125,
+    "_mean": 0.11083333333333334,
+    "_se": 0.04360102125379086,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 7.697916666666667,
+  "mean_looks": 1.765625
+ },
+ "eval-step75-8steps/step75-adapter": {
+  "by_level": {
+   "0": {
+    "distance": 0.6125,
+    "direction_pair": 0.5,
+    "closest": 0.5,
+    "count": 0.625,
+    "rotation": 0.0125,
+    "taller_pair": 0.5,
+    "_mean": 0.4583333333333333,
+    "_se": 0.07212782519838444,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.10125,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.5,
+    "rotation": 0.4375,
+    "taller_pair": 0.25,
+    "_mean": 0.31895833333333334,
+    "_se": 0.06638742910524033,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.2375,
+    "direction_pair": 0.125,
+    "closest": 0.0,
+    "count": 0.375,
+    "rotation": 0.3625,
+    "taller_pair": 0.5,
+    "_mean": 0.26666666666666666,
+    "_se": 0.06140590834110524,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.3025,
+    "direction_pair": 0.125,
+    "closest": 0.25,
+    "count": 0.5,
+    "rotation": 0.3625,
+    "taller_pair": 0.5,
+    "_mean": 0.34,
+    "_se": 0.06382322661319426,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 5.755208333333333,
+  "mean_looks": 1.3125
+ },
  "selfplay/gemma-designer_vs_qwen35-9b": {
   "rounds": 4,
   "verdicts": {

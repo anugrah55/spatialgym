@@ -46,6 +46,21 @@ Gemma-4-31B uses on average 2.8 of its 12 steps and 0.7 of its 6 camera moves: i
 evidence, which is what it loses on at the occlusion-heavy levels (counting at L3: 0.12; direction pairs at L3: 0.00).
 Full per-family tables: [`results/summary.md`](results/summary.md).
 
+## Training: GRPO on Qwen3.5-4B (LoRA r32, 8-step budget)
+
+75 GRPO steps (TRL `environment_factory`, levels 0-2) raised the mean score on the held-out eval seeds from
+**0.12 to 0.35** (192 episodes each, levels 0-3, all six families better):
+
+| Model | L0 | L1 | L2 | L3 | Answered in budget |
+|---|---|---|---|---|---|
+| Qwen3.5-4B base | 0.12 | 0.12 | 0.12 | 0.11 | 34 / 192 |
+| + GRPO, step 75 | 0.46 | 0.32 | 0.27 | 0.34 | 132 / 192 |
+
+Most of the gain is learning to finish: the base model runs out of its 8 cells without calling `answer()` in 82% of
+episodes. When the base model does answer, it scores 0.69 against 0.50 for the trained one, because it mostly answers
+the easy questions. Raising accuracy, not just completion, is what the next training round targets.
+Adapter: `anugrah55/spatialgym-qwen3.5-4b-grpo`; runs: `runs/eval-step75-8steps/`.
+
 ## Quick start
 
 ```bash
