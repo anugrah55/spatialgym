@@ -79,16 +79,31 @@ CFG=spatial_agent/config/model/gemma-4-31b.json   # the paper's config, unchange
 for R in $RUNS; do
   BENCH=${R%%:*}; MODE=${R##*:}; RUN_ID=lor-${BENCH}-${MODE}-n${N}
   OUT=$W/out/$RUN_ID; mkdir -p $OUT
+  # Resumable across lost machines: skip finished runs, resume from partial predictions on the Hub.
+  if /root/venv/bin/hf download "$ART_REPO" runs/$RUN_ID/results_summary.json --repo-type dataset \
+       --local-dir $W/hubcheck >/dev/null 2>&1; then log "skip $RUN_ID (already complete on the Hub)"; continue; fi
+  RESUME=""
+  if [ ! -s $OUT/predictions.jsonl ] && /root/venv/bin/hf download "$ART_REPO" runs/$RUN_ID/predictions.jsonl \
+       --repo-type dataset --local-dir $W/hubcheck >/dev/null 2>&1; then
+    cp $W/hubcheck/runs/$RUN_ID/predictions.jsonl $OUT/predictions.jsonl
+  fi
+  [ -s $OUT/predictions.jsonl ] && RESUME="--resume" && log "resuming $RUN_ID from $(wc -l < $OUT/predictions.jsonl) predictions"
   log "run $RUN_ID"
+  ( while sleep 600; do   # partial predictions to the Hub every 10 min
+      [ -s $OUT/predictions.jsonl ] || continue
+      sed -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g' $OUT/predictions.jsonl > $W/partial.jsonl
+      /root/venv/bin/hf upload "$ART_REPO" $W/partial.jsonl runs/$RUN_ID/predictions.jsonl --repo-type dataset \
+        --commit-message "partial $RUN_ID: $(wc -l < $W/partial.jsonl) predictions" >/dev/null 2>&1
+    done ) & UPLOADER=$!
   set +e
   if [ "$MODE" = cot ]; then
     python -m spatial_agent.entrypoints.cot_baseline --dataset spatial_agent/config/dataset/$BENCH.json --model $CFG \
-      --subsample $N --concurrency $CONC --work_dir $OUT > $OUT/stdout.log 2>&1
+      --subsample $N --concurrency $CONC --work_dir $OUT $RESUME >> $OUT/stdout.log 2>&1
   else
     python -m spatial_agent.entrypoints.run --dataset spatial_agent/config/dataset/$BENCH.json --model $CFG \
-      --executor_type $MODE --subsample $N --concurrency $CONC --work_dir $OUT > $OUT/stdout.log 2>&1
+      --executor_type $MODE --subsample $N --concurrency $CONC --work_dir $OUT $RESUME >> $OUT/stdout.log 2>&1
   fi
-  RC=$?; set -e
+  RC=$?; set -e; kill $UPLOADER 2>/dev/null || true
   tail -5 $OUT/stdout.log
   grep -rlE 'hf_[A-Za-z0-9]{20,}' $OUT 2>/dev/null | xargs -r sed -i -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g' || true
   if grep -rqE 'hf_[A-Za-z0-9]{20,}' $OUT; then log "token still present in $OUT; not uploading"; continue; fi
