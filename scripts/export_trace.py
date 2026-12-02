@@ -19,6 +19,7 @@ REDACT = [
     (re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._-]{20,}"), r"\1<REDACTED>"),
     (re.compile(r"(?:sk|ghp|gho|github_pat)_[A-Za-z0-9_]{20,}"), "<REDACTED_TOKEN>"),
     (re.compile(r"[A-Za-z0-9._%+-]+@(?!app\.function)[A-Za-z0-9-]+\.[A-Za-z0-9.-]*[a-z]{2,}"), "<EMAIL>"),
+    (re.compile(r"([?&](?:amp;)?(?:state|code|client_id)=)[A-Za-z0-9_%.-]{8,}"), r"\1<REDACTED>"),  # OAuth params
     (re.compile(r"/Users/[A-Za-z0-9._-]+"), "~"),
     (re.compile(r"/private/tmp/claude-\d+/[^\s\"']*"), "<scratch>"),
     (re.compile(r"<system-reminder[^>]*>.*?</system-reminder[^>]*>", re.S), "<system-reminder omitted>"),
