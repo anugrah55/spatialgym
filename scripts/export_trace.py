@@ -52,6 +52,17 @@ def scrub(s: str) -> str:
     return s
 
 
+def scrub_obj(o):
+    """Scrub every string inside a parsed record (scrubbing serialised JSON can break escapes)."""
+    if isinstance(o, str):
+        return scrub(o)
+    if isinstance(o, list):
+        return [scrub_obj(x) for x in o]
+    if isinstance(o, dict):
+        return {k: scrub_obj(v) for k, v in o.items()}
+    return o
+
+
 def blocks(content):
     if isinstance(content, str):
         return [{"type": "text", "text": content}]
@@ -99,13 +110,15 @@ def main(src: str, dst: str, deny_path: str = ""):
             rec = {"timestamp": r.get("timestamp"), "role": msg.get("role", r["type"]), "content": bs}
             if r["type"] == "assistant" and msg.get("model"):
                 rec["model"] = msg["model"]
-            s = scrub(json.dumps(rec, ensure_ascii=False))
+            s = json.dumps(scrub_obj(rec), ensure_ascii=False)
             if deny and deny.search(s):
                 dropped += 1
                 continue
             f.write(s + "\n")
             n += 1
     text = open(dst).read()
+    for i, line in enumerate(text.splitlines()):
+        json.loads(line)  # every record must be valid JSON
     leaks = LEAK.findall(text) + (deny.findall(text) if deny else [])
     if leaks:
         raise SystemExit(f"refusing: {len(leaks)} sensitive strings survived scrubbing")
