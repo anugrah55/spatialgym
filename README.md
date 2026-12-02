@@ -15,6 +15,16 @@ SpatialGym is the environment for doing exactly that.
 | GRPO training with TRL (Qwen3.5-4B, LoRA) | [`train/`](train/) |
 | Results tables (generated from the run files) | [`results/summary.md`](results/summary.md) |
 
+## Reproduction verdict: verified
+
+Self-hosted Gemma-4-31B FP8 with the paper's serving settings and config, 200-sample subsets
+(details, deviations and every run's logs: [`REPRO.md`](REPRO.md)):
+
+| Benchmark | No-tool (paper) | SpatialClaw (paper) |
+|---|---|---|
+| MindCube | 59.0 (57.5) | **73.5** (72.8) |
+| MMSI | 36.0 (37.9) | **54.1** (51.3) |
+
 ## The environment
 
 - **Code as action.** Each step is one Python cell in a sandboxed, persistent kernel (AST check, restricted builtins,

@@ -3,6 +3,24 @@
 Paper: *SpatialClaw: Rethinking Action Interface for Agentic Spatial Reasoning* (arXiv 2606.13673).
 Code: https://github.com/NVlabs/SpatialClaw at commit `486b1b9`.
 
+## Verdict: verified (No-tool and SpatialClaw columns, MindCube and MMSI, 200-sample subsets)
+
+| Benchmark | No-tool: ours / paper | SpatialClaw: ours / paper | Gain: ours / paper |
+|---|---|---|---|
+| MindCube (n=200) | 59.0 / 57.5 | **73.5** / 72.8 | +14.5 / +15.3 |
+| MMSI (n=200; SpatialClaw n=181, see log) | 36.0 / 37.9 | **54.1** / 51.3 | +18.1 / +13.4 |
+
+Every number is within about one binomial standard error (±3.5 pts) of the paper, and the central effect, multi-step
+code beating the no-tool baseline by 13-15+ points, reproduces on both benchmarks with the paper's own model,
+serving settings and config. **Not tested:** the single-pass code and structured tool-call columns (budget), so the
+full interface ranking is only checked against the paper's reported numbers for those two columns (our SpatialClaw
+scores exceed them by 11 pts on both benchmarks), and the 20-benchmark average is out of scope.
+
+**Re-run:** on a machine with two 80 GB GPUs, `bash repro/vm_setup.sh && bash repro/lor_repro.sh` (needs `HF_TOKEN`
+with access to the gated `facebook/sam3.1`). Exact package versions: `repro/env/`. Logs of every run, failed ones
+included: `runs/` in the dataset [`anugrah55/spatialclaw-repro`](https://huggingface.co/datasets/anugrah55/spatialclaw-repro).
+Agent trace: [`anugrah55/spatialgym-agent-trace`](https://huggingface.co/datasets/anugrah55/spatialgym-agent-trace).
+
 ## Claim under test (Table 2, Gemma4-31B backbone)
 
 | Benchmark | No-tool | Single-pass code | Structured tool-call | SpatialClaw (multi-step code) |
