@@ -44,8 +44,8 @@ H100. Script: [`repro/lor_repro.sh`](repro/lor_repro.sh). This removes deviation
 |---|---|---|---|
 | MindCube | No-tool | **59.0%** (118/200) | 57.5% |
 | MMSI | No-tool | **36.0%** (72/200) | 37.9% |
-| MindCube | SpatialClaw (multi-step code) | running | 72.8% |
-| MMSI | SpatialClaw (multi-step code) | queued | 51.3% |
+| MindCube | SpatialClaw (multi-step code) | **73.5%** (147/200) | 72.8% |
+| MMSI | SpatialClaw (multi-step code) | running | 51.3% |
 
 Remaining differences: 200 of the 1,000 samples (deviation 3), and tensor parallel 1 instead of 2 (same weights,
 only kernel numerics differ). Runs: `runs/lor-*` in `anugrah55/spatialclaw-repro`.
@@ -79,3 +79,7 @@ HF dataset `anugrah55/spatialclaw-repro`.
   53.5% was 4 pts low; the self-hosted setup closes that gap. MMSI No-tool: 36.0% vs 37.9% (router run: 33.0%).
   A first code-mode attempt crashed at once: `run.py` has no `--mode`, and argparse took `--mode code` as an
   abbreviation of `--model`. The interface flag is `--executor_type`.
+- 2026-12-02: two 2×H100 VMs dropped off Lor mid-run (state WAITING, runtime never reconnected; host RAM stayed
+  under 20 GB on the third, so not OOM). Runs are now resumable: partial predictions go to the Hub every 10 min and
+  `--resume` continues from them (MindCube code mode resumed from 34). **MindCube SpatialClaw: 73.5% vs the paper's
+  72.8%; gain over No-tool +14.5 pts vs +15.3 in the paper. Verified on this benchmark.**
