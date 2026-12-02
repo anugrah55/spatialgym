@@ -43,8 +43,8 @@ H100. Script: [`repro/lor_repro.sh`](repro/lor_repro.sh). This removes deviation
 | Benchmark | Interface | This reproduction | Paper (Table 2) |
 |---|---|---|---|
 | MindCube | No-tool | **59.0%** (118/200) | 57.5% |
-| MMSI | No-tool | running | 37.9% |
-| MindCube | SpatialClaw (multi-step code) | queued | 72.8% |
+| MMSI | No-tool | **36.0%** (72/200) | 37.9% |
+| MindCube | SpatialClaw (multi-step code) | running | 72.8% |
 | MMSI | SpatialClaw (multi-step code) | queued | 51.3% |
 
 Remaining differences: 200 of the 1,000 samples (deviation 3), and tensor parallel 1 instead of 2 (same weights,
@@ -76,4 +76,6 @@ HF dataset `anugrah55/spatialclaw-repro`.
   way: the SAM3.1 download (newer `hf` CLI reads a second `--include` pattern as a filename; the repo only has
   `sam3.1_multiplex.pt`), and the GPU server's `READY` line is printed without flush, so waiting for it in a log file
   hangs; readiness now comes from its registry file. MindCube No-tool: 59.0% vs the paper's 57.5%. The router run's
-  53.5% was 4 pts low; the self-hosted setup closes that gap.
+  53.5% was 4 pts low; the self-hosted setup closes that gap. MMSI No-tool: 36.0% vs 37.9% (router run: 33.0%).
+  A first code-mode attempt crashed at once: `run.py` has no `--mode`, and argparse took `--mode code` as an
+  abbreviation of `--model`. The interface flag is `--executor_type`.
