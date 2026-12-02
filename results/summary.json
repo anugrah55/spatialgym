@@ -330,7 +330,59 @@
   "mean_steps": 5.755208333333333,
   "mean_looks": 1.3125
  },
- "eval-v4-ckpts/qwen35-4b-base": {
+ "eval-v4-ckpts/step25": {
+  "by_level": {
+   "0": {
+    "distance": 0.475,
+    "direction_pair": 0.0,
+    "closest": 0.875,
+    "count": 0.125,
+    "rotation": 0.25,
+    "taller_pair": 0.75,
+    "_mean": 0.41250000000000003,
+    "_se": 0.06884463184107627,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.22125,
+    "direction_pair": 0.125,
+    "closest": 0.75,
+    "count": 0.375,
+    "rotation": 0.1875,
+    "taller_pair": 0.375,
+    "_mean": 0.3389583333333333,
+    "_se": 0.06620155098736273,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.2375,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.125,
+    "rotation": 0.275,
+    "taller_pair": 0.875,
+    "_mean": 0.3354166666666667,
+    "_se": 0.06667705482007964,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.21250000000000002,
+    "direction_pair": 0.25,
+    "closest": 0.25,
+    "count": 0.375,
+    "rotation": 0.425,
+    "taller_pair": 0.5,
+    "_mean": 0.3354166666666667,
+    "_se": 0.06478890868910585,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 3.9427083333333335,
+  "mean_looks": 0.7083333333333334
+ },
+ "eval-v4-ckpts/step50": {
   "by_level": {
    "0": {
     "distance": 0.25,
@@ -381,6 +433,422 @@
   "cost_usd": 0.0,
   "mean_steps": 4.567708333333333,
   "mean_looks": 1.1354166666666667
+ },
+ "eval-v5a/step100": {
+  "by_level": {
+   "0": {
+    "distance": 0.2375,
+    "direction_pair": 0.125,
+    "closest": 0.375,
+    "count": 0.5,
+    "rotation": 0.175,
+    "taller_pair": 0.375,
+    "_mean": 0.29791666666666666,
+    "_se": 0.06458333333333334,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.46375,
+    "direction_pair": 0.25,
+    "closest": 0.75,
+    "count": 0.625,
+    "rotation": 0.5375,
+    "taller_pair": 0.375,
+    "_mean": 0.5002083333333334,
+    "_se": 0.07060433754941663,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.25,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.25,
+    "rotation": 0.15,
+    "taller_pair": 0.625,
+    "_mean": 0.29583333333333334,
+    "_se": 0.06461549759578446,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.475,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.125,
+    "rotation": 0.25,
+    "taller_pair": 0.5,
+    "_mean": 0.30833333333333335,
+    "_se": 0.06460692202482995,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 3.9791666666666665,
+  "mean_looks": 0.8177083333333334
+ },
+ "eval-v5a/step25": {
+  "by_level": {
+   "0": {
+    "distance": 0.3625,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.25,
+    "rotation": 0.2375,
+    "taller_pair": 0.625,
+    "_mean": 0.35000000000000003,
+    "_se": 0.06763481415000992,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.46375,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.375,
+    "rotation": 0.0,
+    "taller_pair": 0.625,
+    "_mean": 0.348125,
+    "_se": 0.06870422799325335,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.25,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.375,
+    "rotation": 0.325,
+    "taller_pair": 0.875,
+    "_mean": 0.3875,
+    "_se": 0.07012052693664203,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.125,
+    "direction_pair": 0.0,
+    "closest": 0.375,
+    "count": 0.0,
+    "rotation": 0.3875,
+    "taller_pair": 0.75,
+    "_mean": 0.27291666666666664,
+    "_se": 0.06186661923565986,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 4.364583333333333,
+  "mean_looks": 0.9375
+ },
+ "eval-v5a/step50": {
+  "by_level": {
+   "0": {
+    "distance": 0.375,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.375,
+    "rotation": 0.2375,
+    "taller_pair": 0.625,
+    "_mean": 0.3729166666666666,
+    "_se": 0.06833503608845468,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.48250000000000004,
+    "direction_pair": 0.0,
+    "closest": 0.25,
+    "count": 0.5,
+    "rotation": 0.2375,
+    "taller_pair": 0.25,
+    "_mean": 0.2866666666666667,
+    "_se": 0.06427813381701149,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.125,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.75,
+    "rotation": 0.3125,
+    "taller_pair": 0.75,
+    "_mean": 0.40625,
+    "_se": 0.06720128610830249,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.125,
+    "direction_pair": 0.125,
+    "closest": 0.25,
+    "count": 0.125,
+    "rotation": 0.2375,
+    "taller_pair": 0.375,
+    "_mean": 0.20625000000000002,
+    "_se": 0.056525134841009676,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 5.307291666666667,
+  "mean_looks": 1.1510416666666667
+ },
+ "eval-v5a/step75": {
+  "by_level": {
+   "0": {
+    "distance": 0.375,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.5,
+    "rotation": 0.1625,
+    "taller_pair": 0.5,
+    "_mean": 0.36041666666666666,
+    "_se": 0.06820518060057096,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.3625,
+    "direction_pair": 0.25,
+    "closest": 0.25,
+    "count": 0.25,
+    "rotation": 0.2875,
+    "taller_pair": 0.375,
+    "_mean": 0.29583333333333334,
+    "_se": 0.06461549759578446,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.2,
+    "direction_pair": 0.125,
+    "closest": 0.25,
+    "count": 0.25,
+    "rotation": 0.325,
+    "taller_pair": 0.625,
+    "_mean": 0.29583333333333334,
+    "_se": 0.06357817083045542,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.4525,
+    "direction_pair": 0.25,
+    "closest": 0.5,
+    "count": 0.25,
+    "rotation": 0.3,
+    "taller_pair": 0.5,
+    "_mean": 0.3754166666666667,
+    "_se": 0.06685498115120617,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 4.817708333333333,
+  "mean_looks": 0.9479166666666666
+ },
+ "eval-v5c/step100": {
+  "by_level": {
+   "0": {
+    "distance": 0.225,
+    "direction_pair": 0.375,
+    "closest": 0.625,
+    "count": 0.25,
+    "rotation": 0.2125,
+    "taller_pair": 0.625,
+    "_mean": 0.3854166666666667,
+    "_se": 0.06925320891081109,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.0,
+    "direction_pair": 0.125,
+    "closest": 0.625,
+    "count": 0.25,
+    "rotation": 0.1875,
+    "taller_pair": 0.25,
+    "_mean": 0.23958333333333334,
+    "_se": 0.06107340538363375,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.2625,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.375,
+    "rotation": 0.2875,
+    "taller_pair": 0.625,
+    "_mean": 0.3416666666666666,
+    "_se": 0.06549276754323957,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.3625,
+    "direction_pair": 0.125,
+    "closest": 0.25,
+    "count": 0.125,
+    "rotation": 0.2875,
+    "taller_pair": 0.5,
+    "_mean": 0.27499999999999997,
+    "_se": 0.06047243085586209,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 3.140625,
+  "mean_looks": 0.7760416666666666
+ },
+ "eval-v5c/step25": {
+  "by_level": {
+   "0": {
+    "distance": 0.23,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.125,
+    "rotation": 0.2375,
+    "taller_pair": 0.25,
+    "_mean": 0.24458333333333335,
+    "_se": 0.05902649838691375,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.04375,
+    "direction_pair": 0.125,
+    "closest": 0.75,
+    "count": 0.125,
+    "rotation": 0.2625,
+    "taller_pair": 0.375,
+    "_mean": 0.28020833333333334,
+    "_se": 0.06338451383632393,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.1125,
+    "direction_pair": 0.0,
+    "closest": 0.75,
+    "count": 0.5,
+    "rotation": 0.4125,
+    "taller_pair": 0.625,
+    "_mean": 0.39999999999999997,
+    "_se": 0.06867541085961983,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.37625,
+    "direction_pair": 0.0,
+    "closest": 0.25,
+    "count": 0.375,
+    "rotation": 0.1,
+    "taller_pair": 0.625,
+    "_mean": 0.28770833333333334,
+    "_se": 0.0654595319084348,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 3.3125,
+  "mean_looks": 1.0989583333333333
+ },
+ "eval-v5c/step50": {
+  "by_level": {
+   "0": {
+    "distance": 0.23500000000000001,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.125,
+    "rotation": 0.25,
+    "taller_pair": 0.75,
+    "_mean": 0.31,
+    "_se": 0.06397583763748967,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.28250000000000003,
+    "direction_pair": 0.25,
+    "closest": 0.625,
+    "count": 0.25,
+    "rotation": 0.3,
+    "taller_pair": 0.5,
+    "_mean": 0.36791666666666667,
+    "_se": 0.0669099892449289,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.3875,
+    "direction_pair": 0.0,
+    "closest": 0.5,
+    "count": 0.25,
+    "rotation": 0.3,
+    "taller_pair": 0.875,
+    "_mean": 0.3854166666666667,
+    "_se": 0.06750292765737485,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.1125,
+    "direction_pair": 0.125,
+    "closest": 0.5,
+    "count": 0.375,
+    "rotation": 0.325,
+    "taller_pair": 0.75,
+    "_mean": 0.3645833333333333,
+    "_se": 0.06805879702320533,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 3.09375,
+  "mean_looks": 0.6302083333333334
+ },
+ "eval-v5c/step75": {
+  "by_level": {
+   "0": {
+    "distance": 0.24875,
+    "direction_pair": 0.25,
+    "closest": 0.5,
+    "count": 0.375,
+    "rotation": 0.3,
+    "taller_pair": 0.625,
+    "_mean": 0.383125,
+    "_se": 0.06692601785654628,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.3175,
+    "direction_pair": 0.25,
+    "closest": 0.75,
+    "count": 0.25,
+    "rotation": 0.15,
+    "taller_pair": 0.125,
+    "_mean": 0.3070833333333333,
+    "_se": 0.06490442942225778,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.1125,
+    "direction_pair": 0.0,
+    "closest": 0.625,
+    "count": 0.375,
+    "rotation": 0.325,
+    "taller_pair": 0.375,
+    "_mean": 0.3020833333333333,
+    "_se": 0.06472045612399797,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.315,
+    "direction_pair": 0.0,
+    "closest": 0.375,
+    "count": 0.125,
+    "rotation": 0.1875,
+    "taller_pair": 0.5,
+    "_mean": 0.2504166666666667,
+    "_se": 0.06064952679512688,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 3.1979166666666665,
+  "mean_looks": 0.765625
  },
  "selfplay/gemma-designer_vs_qwen35-9b": {
   "rounds": 4,

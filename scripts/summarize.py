@@ -72,7 +72,8 @@ def main():
         name = os.path.basename(p)[:-6]
         parent = os.path.basename(os.path.dirname(p))
         if parent.startswith("eval-"):
-            name = f"{parent}/{'step75-adapter' if name == 'spatialgym' else 'qwen35-4b-base'}"
+            alias = {"spatialgym": "step75-adapter", "base": "qwen35-4b-base"}
+            name = f"{parent}/{alias.get(name, name.replace('v4-', ''))}"  # eval_ckpts.sh prefixes every file v4-
         if "partial" in name:
             continue
         rows = load(p)
