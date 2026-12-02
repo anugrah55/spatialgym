@@ -9,7 +9,7 @@ echo "[gpu_setup] weights: DA3NESTED-GIANT-LARGE-1.1"
 hf download depth-anything/DA3NESTED-GIANT-LARGE-1.1 >/dev/null
 echo "[gpu_setup] weights: SAM3.1 (gated)"
 mkdir -p tools/third_party/sam3/weights
-if hf download facebook/sam3.1 --include "*.pt" "*.txt.gz" --local-dir tools/third_party/sam3/weights >/dev/null 2>&1; then
+if hf download facebook/sam3.1 sam3.1_multiplex.pt --local-dir tools/third_party/sam3/weights >/dev/null 2>&1; then
   ln -sf ../sam3/assets/bpe_simple_vocab_16e6.txt.gz tools/third_party/sam3/weights/bpe_simple_vocab_16e6.txt.gz
   echo "[gpu_setup] SAM3.1 OK"
 elif [ "${REQUIRE_SAM3:-1}" = 1 ]; then

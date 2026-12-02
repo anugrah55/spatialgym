@@ -31,7 +31,7 @@ if [ ! -f $W/.setup_done ]; then
   log "weights + data"
   hf download depth-anything/DA3NESTED-GIANT-LARGE-1.1 >/dev/null
   mkdir -p tools/third_party/sam3/weights
-  hf download facebook/sam3.1 --include "*.pt" "*.txt.gz" --local-dir tools/third_party/sam3/weights >/dev/null
+  hf download facebook/sam3.1 sam3.1_multiplex.pt --local-dir tools/third_party/sam3/weights >/dev/null
   ln -sf ../sam3/assets/bpe_simple_vocab_16e6.txt.gz tools/third_party/sam3/weights/bpe_simple_vocab_16e6.txt.gz
   mkdir -p data
   hf download MLL-Lab/MindCube --repo-type dataset --local-dir data/MindCube >/dev/null
