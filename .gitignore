@@ -6,3 +6,4 @@ paper/*.txt
 data/
 runs/local/
 paper/*.pdf
+trace/*.jsonl
