@@ -175,7 +175,7 @@ footer{padding:30px 0 60px;color:var(--muted);font-size:14px;border-top:1px soli
 
 <section>
   <h2>Reproduction: SpatialClaw, Table 2 (Gemma-4-31B)</h2>
-  <p class="sub"><span class="tag ok" style="font-size:14px">Verdict: verified</span> The multi-step code interface beats the no-tool baseline by 14.5 points on MindCube and 18.1 on MMSI (paper: 15.3 and 13.4), and every number is within about one standard error of the paper. The single-pass and structured tool-call columns were not run.</p>
+  <p class="sub"><span class="tag ok" style="font-size:14px">Verdict: verified</span> The multi-step code interface beats the no-tool baseline by 14.5 points on MindCube and 17.7 on MMSI (paper: 15.3 and 13.4), and every number is within about one standard error of the paper. The single-pass and structured tool-call columns were not run.</p>
   <p class="sub">200-sample subsets (the repository's seed-42 shuffle prefix) of MindCube and MMSI-Bench. Self-hosted runs use the
   paper's own vLLM launcher settings (Gemma-4-31B-IT FP8, FP8 KV cache) and its unchanged model config.</p>
   <div class="tablewrap">
@@ -263,7 +263,7 @@ const css=v=>`var(--${v})`;
     ['No-tool (self-hosted)','MindCube','59.0','57.5','done'],
     ['No-tool (self-hosted)','MMSI-Bench','36.0','37.9','done'],
     ['SpatialClaw (code mode)','MindCube','73.5','72.8','done'],
-    ['SpatialClaw (code mode)','MMSI-Bench','54.1 (181/200)','51.3','done'],
+    ['SpatialClaw (code mode)','MMSI-Bench','53.7 (188/200)','51.3','done'],
   ];
   const tag=s=>s==='done'?'<span class="tag ok">done</span>':'<span class="tag run">running</span>';
   document.getElementById('repro').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td>`+

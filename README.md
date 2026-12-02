@@ -23,7 +23,7 @@ Self-hosted Gemma-4-31B FP8 with the paper's serving settings and config, 200-sa
 | Benchmark | No-tool (paper) | SpatialClaw (paper) |
 |---|---|---|
 | MindCube | 59.0 (57.5) | **73.5** (72.8) |
-| MMSI | 36.0 (37.9) | **54.1** (51.3) |
+| MMSI | 36.0 (37.9) | **53.7** (51.3) |
 
 ## The environment
 
