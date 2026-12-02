@@ -33,7 +33,24 @@ benchmarks. What it cannot establish: the 20-benchmark average (59.9 vs 56.7 vs 
 | 4 | Provider not stated | Pinned to `parasail` (FP8, 262K context, the only FP8 provider) | Closest to the paper's FP8 serving; avoids provider mixing. |
 | 5 | Reasoning field `reasoning_content` | Also read `reasoning` (patch) | HF router names the field `reasoning`; only used as a fallback when content is empty. |
 
-## Results so far (Gemma-4-31B FP8 via HF router, first 200 of the seed-42 shuffle)
+## Results: self-hosted, the paper's serving setup (Lor H100 VM)
+
+Gemma-4-31B-IT FP8 (`prithivMLmods/gemma-4-31B-it-FP8`, the checkpoint in the repo's `vllm_manager/models.json`) on
+vLLM 0.34 with the launcher's flags (FP8 KV cache, `gemma4` reasoning parser and chat template, 256K context), the
+repo's unchanged `gemma-4-31b.json` config (thinking via `chat_template_kwargs`), SAM3.1 + DA3 tool server on a second
+H100. Script: [`repro/lor_repro.sh`](repro/lor_repro.sh). This removes deviations 1, 2, 4 and 5 below.
+
+| Benchmark | Interface | This reproduction | Paper (Table 2) |
+|---|---|---|---|
+| MindCube | No-tool | **59.0%** (118/200) | 57.5% |
+| MMSI | No-tool | running | 37.9% |
+| MindCube | SpatialClaw (multi-step code) | queued | 72.8% |
+| MMSI | SpatialClaw (multi-step code) | queued | 51.3% |
+
+Remaining differences: 200 of the 1,000 samples (deviation 3), and tensor parallel 1 instead of 2 (same weights,
+only kernel numerics differ). Runs: `runs/lor-*` in `anugrah55/spatialclaw-repro`.
+
+## Earlier results (Gemma-4-31B FP8 via HF router, first 200 of the seed-42 shuffle)
 
 | Benchmark | Interface | This reproduction | Paper (Table 2) |
 |---|---|---|---|
@@ -55,3 +72,8 @@ HF dataset `anugrah55/spatialclaw-repro`.
 - 2026-11-30: GPU tool server dry run on A10G: install and DA3 weights fine; stops at the missing SAM3.1 checkpoint as
   expected. Found and fixed: run configs store the resolved API key (now redacted before upload; HF's secret scanner
   caught it), pyarrow>=20 needs numpy 2 (pinned <20), and a pipefail bug that skipped the upload when no secret was present.
+- 2026-12-02: SAM3.1 access granted. Moved to a self-hosted 2×H100 Lor VM with the paper's vLLM settings. Fixed on the
+  way: the SAM3.1 download (newer `hf` CLI reads a second `--include` pattern as a filename; the repo only has
+  `sam3.1_multiplex.pt`), and the GPU server's `READY` line is printed without flush, so waiting for it in a log file
+  hangs; readiness now comes from its registry file. MindCube No-tool: 59.0% vs the paper's 57.5%. The router run's
+  53.5% was 4 pts low; the self-hosted setup closes that gap.

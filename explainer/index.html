@@ -259,10 +259,10 @@ const css=v=>`var(--${v})`;
   const rows=[
     ['No-tool (via HF router, FP8)','MMSI-Bench','33.0','37.9','done'],
     ['No-tool (via HF router, FP8)','MindCube','53.5','57.5','done'],
-    ['No-tool (self-hosted)','MindCube','—','57.5','running'],
+    ['No-tool (self-hosted)','MindCube','59.0','57.5','done'],
     ['No-tool (self-hosted)','MMSI-Bench','—','37.9','running'],
-    ['SpatialClaw (code mode)','MindCube','—','see paper','running'],
-    ['SpatialClaw (code mode)','MMSI-Bench','—','see paper','running'],
+    ['SpatialClaw (code mode)','MindCube','—','72.8','running'],
+    ['SpatialClaw (code mode)','MMSI-Bench','—','51.3','running'],
   ];
   const tag=s=>s==='done'?'<span class="tag ok">done</span>':'<span class="tag run">running</span>';
   document.getElementById('repro').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td>`+
