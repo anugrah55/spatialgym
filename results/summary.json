@@ -330,6 +330,58 @@
   "mean_steps": 5.755208333333333,
   "mean_looks": 1.3125
  },
+ "eval-v4-ckpts/qwen35-4b-base": {
+  "by_level": {
+   "0": {
+    "distance": 0.25,
+    "direction_pair": 0.125,
+    "closest": 0.625,
+    "count": 0.25,
+    "rotation": 0.0,
+    "taller_pair": 0.5,
+    "_mean": 0.2916666666666667,
+    "_se": 0.06629996666059658,
+    "_n": 48
+   },
+   "1": {
+    "distance": 0.1125,
+    "direction_pair": 0.25,
+    "closest": 0.75,
+    "count": 0.25,
+    "rotation": 0.1875,
+    "taller_pair": 0.375,
+    "_mean": 0.32083333333333336,
+    "_se": 0.0667082095741318,
+    "_n": 48
+   },
+   "2": {
+    "distance": 0.0,
+    "direction_pair": 0.0,
+    "closest": 0.375,
+    "count": 0.375,
+    "rotation": 0.15,
+    "taller_pair": 0.5,
+    "_mean": 0.2333333333333333,
+    "_se": 0.059573940389422445,
+    "_n": 48
+   },
+   "3": {
+    "distance": 0.4025,
+    "direction_pair": 0.125,
+    "closest": 0.25,
+    "count": 0.375,
+    "rotation": 0.2125,
+    "taller_pair": 0.625,
+    "_mean": 0.33166666666666667,
+    "_se": 0.06461241052135894,
+    "_n": 48
+   }
+  },
+  "episodes": 192,
+  "cost_usd": 0.0,
+  "mean_steps": 4.567708333333333,
+  "mean_looks": 1.1354166666666667
+ },
  "selfplay/gemma-designer_vs_qwen35-9b": {
   "rounds": 4,
   "verdicts": {

@@ -74,6 +74,28 @@ episodes=192, mean steps=7.7, mean looks=1.8, API cost=$0.00
 
 episodes=192, mean steps=5.8, mean looks=1.3, API cost=$0.00
 
+### eval-v4-ckpts/qwen35-4b-base
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.47 | 0.00 | 0.88 | 0.12 | 0.25 | 0.75 | 0.41 ± 0.07 |
+| 1 | 48 | 0.22 | 0.12 | 0.75 | 0.38 | 0.19 | 0.38 | 0.34 ± 0.07 |
+| 2 | 48 | 0.24 | 0.00 | 0.50 | 0.12 | 0.28 | 0.88 | 0.34 ± 0.07 |
+| 3 | 48 | 0.21 | 0.25 | 0.25 | 0.38 | 0.42 | 0.50 | 0.34 ± 0.06 |
+
+episodes=192, mean steps=3.9, mean looks=0.7, API cost=$0.00
+
+### eval-v4-ckpts/qwen35-4b-base
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.25 | 0.12 | 0.62 | 0.25 | 0.00 | 0.50 | 0.29 ± 0.07 |
+| 1 | 48 | 0.11 | 0.25 | 0.75 | 0.25 | 0.19 | 0.38 | 0.32 ± 0.07 |
+| 2 | 48 | 0.00 | 0.00 | 0.38 | 0.38 | 0.15 | 0.50 | 0.23 ± 0.06 |
+| 3 | 48 | 0.40 | 0.12 | 0.25 | 0.38 | 0.21 | 0.62 | 0.33 ± 0.06 |
+
+episodes=192, mean steps=4.6, mean looks=1.1, API cost=$0.00
+
 ### Self-play: gemma-designer_vs_qwen35-9b
 
 rounds=4, verdicts={'verified': 2, 'rejected': 2}
