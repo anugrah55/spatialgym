@@ -20,7 +20,7 @@ if [ ! -f $W/.setup_done ]; then
   /root/venv/bin/hf download "$ART_REPO" --repo-type dataset --include "repro/*" --local-dir $W/art >/dev/null
   git apply $W/art/repro/spatialclaw-hf-router.patch   # reads vLLM's `reasoning` field; no-op otherwise
   log "agent env (torch 2.8 cu128 + xformers)"
-  uv venv -q -p 3.12 /root/agent
+  uv venv -q --clear -p 3.12 /root/agent   # --clear: setup can be rerun after a failure
   . /root/agent/bin/activate
   uv pip install -q torch==2.8.0 torchvision==0.23.0 xformers==0.0.32.post2 --index-url https://download.pytorch.org/whl/cu128
   echo "torch==2.8.0" > $W/constraints.txt; echo "torchvision==0.23.0" >> $W/constraints.txt
