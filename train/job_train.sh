@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # GRPO training job (HF Jobs). Pulls SpatialGym code from $ART_REPO, trains, uploads outputs.
 set -euo pipefail
+WORK=${WORK:-/work}   # any writable dir works (Lor / plain GPU box: e.g. $HOME/sg)
+export SPATIALGYM_MAX_STEPS=${SPATIALGYM_MAX_STEPS:-8}
 ART_REPO=${ART_REPO:-anugrah55/spatialgym-runs}
 RUN_ID=${RUN_ID:-grpo-$(date -u +%Y%m%dT%H%M%S)}
 log(){ echo "[train $(date -u +%H:%M:%S)] $*"; }
@@ -12,11 +14,11 @@ python -c "import fla; print('[train] fla', fla.__version__)" || true
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 python -c "import torch,trl,vllm,transformers;print('[train] torch',torch.__version__,'trl',trl.__version__,'vllm',vllm.__version__,'tf',transformers.__version__,'gpu',torch.cuda.get_device_name(0))"
 log "code"
-mkdir -p /work && cd /work
-hf download "$ART_REPO" --repo-type dataset --include "code/*" --local-dir /work/art >/dev/null
-cp -r /work/art/code/* /work/
-cd /work
-OUT=/work/outputs/$RUN_ID; mkdir -p $OUT
+mkdir -p $WORK && cd $WORK
+hf download "$ART_REPO" --repo-type dataset --include "code/*" --local-dir $WORK/art >/dev/null
+cp -r $WORK/art/code/* $WORK/
+cd $WORK
+OUT=$WORK/outputs/$RUN_ID; mkdir -p $OUT
 log "train ${TRAIN_ARGS:-}"
 set +e
 python train/grpo_spatialgym.py --output-dir $OUT ${TRAIN_ARGS:-} 2>&1 | tee $OUT/train.log
