@@ -262,7 +262,7 @@ const css=v=>`var(--${v})`;
     ['No-tool (self-hosted)','MindCube','59.0','57.5','done'],
     ['No-tool (self-hosted)','MMSI-Bench','36.0','37.9','done'],
     ['SpatialClaw (code mode)','MindCube','73.5','72.8','done'],
-    ['SpatialClaw (code mode)','MMSI-Bench','—','51.3','running'],
+    ['SpatialClaw (code mode)','MMSI-Bench','54.1 (181/200)','51.3','done'],
   ];
   const tag=s=>s==='done'?'<span class="tag ok">done</span>':'<span class="tag run">running</span>';
   document.getElementById('repro').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td>`+

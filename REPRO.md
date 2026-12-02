@@ -45,7 +45,7 @@ H100. Script: [`repro/lor_repro.sh`](repro/lor_repro.sh). This removes deviation
 | MindCube | No-tool | **59.0%** (118/200) | 57.5% |
 | MMSI | No-tool | **36.0%** (72/200) | 37.9% |
 | MindCube | SpatialClaw (multi-step code) | **73.5%** (147/200) | 72.8% |
-| MMSI | SpatialClaw (multi-step code) | running | 51.3% |
+| MMSI | SpatialClaw (multi-step code) | **54.1%** (98/181; 19 samples not run) | 51.3% |
 
 Remaining differences: 200 of the 1,000 samples (deviation 3), and tensor parallel 1 instead of 2 (same weights,
 only kernel numerics differ). Runs: `runs/lor-*` in `anugrah55/spatialclaw-repro`.
@@ -83,3 +83,6 @@ HF dataset `anugrah55/spatialclaw-repro`.
   under 20 GB on the third, so not OOM). Runs are now resumable: partial predictions go to the Hub every 10 min and
   `--resume` continues from them (MindCube code mode resumed from 34). **MindCube SpatialClaw: 73.5% vs the paper's
   72.8%; gain over No-tool +14.5 pts vs +15.3 in the paper. Verified on this benchmark.**
+- 2026-12-02: MMSI SpatialClaw survived two more VM drops through resume; the last VM reached its expiry with 181 of
+  200 samples done (54.1% ± 3.7, paper 51.3%; gain over No-tool +18.1 pts vs +13.4). The remaining 19 were not run
+  (Lor budget cap). Total Lor GPU spend for the whole project: $129.
