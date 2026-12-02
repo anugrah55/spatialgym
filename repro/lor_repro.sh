@@ -42,7 +42,9 @@ if [ ! -f $W/.setup_done ]; then
 fi
 cd $W/SpatialClaw
 
+export PYTHONUNBUFFERED=1   # the GPU server prints READY without flushing
 log "vLLM: Gemma-4-31B-IT FP8 on GPU 0"
+curl -s localhost:8001/v1/models >/dev/null && log "vLLM already up; reusing it" || \
 CUDA_VISIBLE_DEVICES=0 nohup /root/venv/bin/python -m vllm.entrypoints.openai.api_server \
   --model prithivMLmods/gemma-4-31B-it-FP8 --served-model-name gemma-4-31b --tensor-parallel-size 1 \
   --max-model-len 256000 --max-num-seqs 64 --dtype auto --host 0.0.0.0 --port 8001 --trust-remote-code \
@@ -57,10 +59,21 @@ echo '{"gemma-4-31b": {"lor": {"pid": "0", "ip": "127.0.0.1", "port": "8001", "t
 
 . /root/agent/bin/activate
 log "GPU tool server on GPU 1"
-CUDA_VISIBLE_DEVICES=1 nohup python -m spatial_agent.entrypoints.launch_gpu_server --num_gpus 1 \
-  --reconstruct_backend da3 > $W/gpu_server.log 2>&1 &
-for i in $(seq 1 180); do grep -q READY $W/gpu_server.log && break; sleep 10; done
-grep READY $W/gpu_server.log || { tail -40 $W/gpu_server.log; exit 5; }
+# ready = registered in spatial_agent/logs/gpu_server.json by a live process (more robust than the log line)
+gpu_ready(){ python - <<'PY'
+import json, os, sys
+try: reg = json.load(open("spatial_agent/logs/gpu_server.json"))
+except Exception: sys.exit(1)
+sys.exit(0 if any(os.path.exists(f"/proc/{v['pid']}") for v in reg.values()) else 1)
+PY
+}
+if gpu_ready; then log "GPU tool server already up; reusing it"; else
+  CUDA_VISIBLE_DEVICES=1 nohup python -m spatial_agent.entrypoints.launch_gpu_server --num_gpus 1 \
+    --reconstruct_backend da3 > $W/gpu_server.log 2>&1 &
+  for i in $(seq 1 180); do gpu_ready && break; sleep 10; done
+  gpu_ready || { tail -40 $W/gpu_server.log; exit 5; }
+fi
+log "GPU tool server ready"
 
 CFG=spatial_agent/config/model/gemma-4-31b.json   # the paper's config, unchanged
 for R in $RUNS; do
