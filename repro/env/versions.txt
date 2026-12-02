@@ -1,0 +1,9 @@
+SpatialClaw 486b1b9925aea737de7e426fcad9af276cad2e14
+ 41736238f5bced4debf3f2a12375d2466874866d tools/third_party/Depth-Anything-3 (4173623)
+ b412c3bd236dfd7686f1e4b48004d5087f2fa093 tools/third_party/Pi3 (b412c3b)
+ f7ebafb4d8349776705aaa686cf928988d1bd7f4 tools/third_party/map-anything (v1.1.1)
+ 44ef224799e7b32e017855823883909d38ffb30f tools/third_party/sam3 (remotes/origin/gemini3_eval-14-g44ef224)
+
+NVIDIA H100 80GB HBM3, 620.70.06
+Python 3.12.3
+Python 3.12.3
