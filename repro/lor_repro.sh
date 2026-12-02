@@ -86,7 +86,7 @@ for R in $RUNS; do
       --subsample $N --concurrency $CONC --work_dir $OUT > $OUT/stdout.log 2>&1
   else
     python -m spatial_agent.entrypoints.run --dataset spatial_agent/config/dataset/$BENCH.json --model $CFG \
-      --mode $MODE --subsample $N --concurrency $CONC --work_dir $OUT > $OUT/stdout.log 2>&1
+      --executor_type $MODE --subsample $N --concurrency $CONC --work_dir $OUT > $OUT/stdout.log 2>&1
   fi
   RC=$?; set -e
   tail -5 $OUT/stdout.log

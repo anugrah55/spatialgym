@@ -50,7 +50,7 @@ if [ "$MODE" = cot ]; then
      --subsample $N --concurrency $CONC --work_dir $OUT 2>&1 | tee $OUT/stdout.log
 else
   bash $W/art/repro/start_gpu_server.sh $OUT
-  python -m spatial_agent.entrypoints.run --dataset $DS --model $CFG --mode $MODE \
+  python -m spatial_agent.entrypoints.run --dataset $DS --model $CFG --executor_type $MODE \
      --subsample $N --concurrency $CONC --work_dir $OUT 2>&1 | tee $OUT/stdout.log
 fi
 RC=${PIPESTATUS[0]}
