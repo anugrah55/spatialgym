@@ -89,7 +89,7 @@ for R in $RUNS; do
   fi
   [ -s $OUT/predictions.jsonl ] && RESUME="--resume" && log "resuming $RUN_ID from $(wc -l < $OUT/predictions.jsonl) predictions"
   log "run $RUN_ID"
-  ( while sleep 600; do   # partial predictions to the Hub every 10 min
+  ( while sleep 300; do   # partial predictions to the Hub every 5 min
       [ -s $OUT/predictions.jsonl ] || continue
       sed -E 's/hf_[A-Za-z0-9]{20,}/<REDACTED_HF_TOKEN>/g' $OUT/predictions.jsonl > $W/partial.jsonl
       /root/venv/bin/hf upload "$ART_REPO" $W/partial.jsonl runs/$RUN_ID/predictions.jsonl --repo-type dataset \
