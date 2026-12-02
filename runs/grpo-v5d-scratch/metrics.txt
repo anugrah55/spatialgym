@@ -1,0 +1,5 @@
+1 reward=-0.027  clipped_ratio=0.412  mean_length=2172.900  entropy=0.359  kl=0.001  grad_norm=0.017
+11 reward=-0.049  clipped_ratio=0.475  mean_length=2223.100  entropy=0.346  kl=0.001  grad_norm=0.008
+21 reward=-0.027  clipped_ratio=0.487  mean_length=2320.200  entropy=0.338  kl=0.001  grad_norm=0.006
+31 reward=0.016  clipped_ratio=0.487  mean_length=2250.900  entropy=0.322  kl=0.001  grad_norm=0.015
+41 reward=-0.048  clipped_ratio=0.576  mean_length=2434.778  entropy=0.261  kl=0.001  grad_norm=0.017
