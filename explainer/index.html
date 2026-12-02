@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpatialGym</title>
+<meta name="description" content="An OpenEnv RL environment for agentic spatial reasoning, built on a reproduction of SpatialClaw (NeurIPS 2026).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f7f5; --panel:#ffffff; --ink:#17181c; --muted:#5d6170; --line:#e3e3df; --soft:#efefeb;
+  --accent:#3b5bdb; --accent-soft:#e7ecfd; --good:#2b8a3e; --good-soft:#e3f4e6; --bad:#c92a2a; --bad-soft:#fbe6e6;
+  --warn:#b26a00; --code-bg:#f3f3f0; --s1:#9aa0ac; --s2:#3b5bdb; --s3:#e8590c; --s4:#2b8a3e; --s5:#7048e8;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111216; --panel:#191a20; --ink:#ececf1; --muted:#a2a6b4; --line:#2b2d36; --soft:#22242c;
+    --accent:#7c94ff; --accent-soft:#232a45; --good:#69db7c; --good-soft:#1c3324; --bad:#ff8787; --bad-soft:#3a2020;
+    --warn:#ffc078; --code-bg:#14151a; --s1:#6c7080; --s2:#7c94ff; --s3:#ff922b; --s4:#69db7c; --s5:#b197fc;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111216; --panel:#191a20; --ink:#ececf1; --muted:#a2a6b4; --line:#2b2d36; --soft:#22242c;
+  --accent:#7c94ff; --accent-soft:#232a45; --good:#69db7c; --good-soft:#1c3324; --bad:#ff8787; --bad-soft:#3a2020;
+  --warn:#ffc078; --code-bg:#14151a; --s1:#6c7080; --s2:#7c94ff; --s3:#ff922b; --s4:#69db7c; --s5:#b197fc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header{padding:56px 0 28px}
+.kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:44px;line-height:1.1;margin:10px 0 14px;letter-spacing:-.02em}
+h2{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 6px}
+.lede{font-size:19px;color:var(--muted);max-width:760px;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;
+  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px}
+.pill:hover{border-color:var(--accent)}
+section{padding:36px 0;border-top:1px solid var(--line)}
+.sub{color:var(--muted);margin:0 0 22px;max-width:760px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.stat{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:22px}
+.stat .card b{display:block;font-size:30px;letter-spacing:-.02em}
+.stat .card span{color:var(--muted);font-size:14px}
+.chart{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 8px}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--muted);font-size:12px;font-family:Inter,sans-serif}
+.chart .lbl{fill:var(--ink);font-size:13px}
+.chart .val{fill:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:8px 2px 6px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.two{display:grid;gap:14px;grid-template-columns:1.25fr 1fr}
+@media (max-width:820px){.two{grid-template-columns:1fr}h1{font-size:34px}}
+ol.story{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}
+ol.story li{margin-bottom:9px}
+ol.story b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--soft)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tablewrap{overflow-x:auto}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.tag.ok{background:var(--good-soft);color:var(--good)} .tag.no{background:var(--bad-soft);color:var(--bad)}
+.tag.run{background:var(--accent-soft);color:var(--accent)}
+/* viewer */
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 11px;
+  font:500 13.5px Inter,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.task{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.task .q{font-size:16px;margin:6px 0 10px}
+.views{display:flex;gap:8px;flex-wrap:wrap}
+.views img{width:220px;max-width:100%;border-radius:8px;border:1px solid var(--line)}
+.cols{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:820px){.cols{grid-template-columns:1fr}}
+.run{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
+.runhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.score{font-weight:700;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:999px}
+.score.hi{background:var(--good-soft);color:var(--good)} .score.lo{background:var(--bad-soft);color:var(--bad)}
+.step{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.step .n{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;
+  font:12.5px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;word-break:break-word;max-height:280px;overflow:auto}
+pre.out{color:var(--muted)}
+.step img{width:150px;border-radius:6px;border:1px solid var(--line);margin:4px 4px 0 0}
+.final{margin-top:12px;font-size:14px;background:var(--soft);border-radius:8px;padding:10px}
+.final code{font-family:"JetBrains Mono",monospace;font-size:12.5px}
+footer{padding:30px 0 60px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+.themebtn{position:fixed;top:12px;right:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:999px;padding:6px 10px;font:13px Inter,sans-serif;cursor:pointer}
+</style>
+</head>
+<body>
+<button class="themebtn" id="theme" aria-label="Toggle colour theme">◐ Theme</button>
+<div class="wrap">
+<header>
+  <div class="kicker">NeurIPS 2026 ML Intern Reproductions · RL environment track</div>
+  <h1>SpatialGym</h1>
+  <p class="lede">An OpenEnv reinforcement-learning environment where vision-language agents solve 3D spatial questions
+  by writing Python against perception tools, built on a reproduction of <a href="https://arxiv.org/abs/2606.13673">SpatialClaw</a>.
+  SpatialClaw is training-free and names RL as its future work; SpatialGym is the environment for doing it.</p>
+  <div class="links">
+    <a class="pill" href="https://github.com/anugrah55/spatialgym">GitHub: code &amp; environment</a>
+    <a class="pill" href="https://huggingface.co/anugrah55/spatialgym-qwen3.5-4b-grpo">Trained model (LoRA)</a>
+    <a class="pill" href="https://huggingface.co/datasets/anugrah55/spatialgym-runs">All runs &amp; logs</a>
+    <a class="pill" href="https://huggingface.co/datasets/anugrah55/spatialclaw-repro">SpatialClaw reproduction</a>
+  </div>
+</header>
+
+<section>
+  <h2>The environment</h2>
+  <p class="sub">Every episode is a fresh procedurally generated scene, rendered by a dependency-free ray tracer with exact
+  depth and instance ids, so there is unlimited data with exact ground truth and nothing to leak.</p>
+  <div class="grid">
+    <div class="card"><h3>Code as action</h3><p>Each step is one Python cell in a sandboxed, persistent kernel, the action space SpatialClaw shows works best.</p></div>
+    <div class="card"><h3>Perception tools</h3><p><code>depth</code>, <code>points</code>, <code>to_world</code>, <code>segment</code> (masks without identity, like SAM3), exact or noisy.</p></div>
+    <div class="card"><h3>Active camera</h3><p><code>look(turn, elevation, distance)</code> renders a new view for a small reward cost. SpatialClaw's agent cannot move the camera.</p></div>
+    <div class="card"><h3>Six task families</h3><p>Paired distances, egocentric directions, closest object, counting under occlusion, camera rotation, height comparisons.</p></div>
+    <div class="card"><h3>Guess-resistant scoring</h3><p>Pairs that must both be right, products of relative accuracies, margin checks so no answer sits near a boundary.</p></div>
+    <div class="card"><h3>Curriculum + self-play</h3><p>Levels 0–3 add objects, occluding walls, look-alikes and tool noise. A designer writes scenes; a verifier keeps only solvable ones.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Results</h2>
+  <p class="sub">Mean score over 192 held-out episodes (levels 0–3, all six families, same seeds for every agent).</p>
+  <div class="stat">
+    <div class="card"><b>0.12 → 0.35</b><span>Qwen3.5-4B before and after 75 GRPO steps (8-step budget)</span></div>
+    <div class="card"><b>34 → 132</b><span>episodes of 192 answered within budget</span></div>
+    <div class="card"><b>0.94</b><span>scripted expert using only the agent's tools: the tasks are solvable</span></div>
+  </div>
+  <div class="two">
+    <div class="chart" id="bars"></div>
+    <div class="card">
+      <h3>Reading the numbers</h3>
+      <ol class="story">
+        <li><b>Most of the gain is learning to finish.</b> The base model runs out of cells without calling <code>answer()</code> in 82% of episodes.</li>
+        <li><b>All six families improve</b>, most on distance, closest object and rotation (each from about 0 to 0.3).</li>
+        <li><b>Gemma-4-31B</b> (SpatialClaw's backbone, 12-step budget, thinking on) reaches 0.64 but uses only 2.8 steps and 0.7 camera moves on average: it answers before gathering evidence, and scores 0.00 on level-3 direction pairs.</li>
+        <li><b>The expert gap is the headroom:</b> 0.94 is reachable with these exact tools.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Training: what worked and what broke</h2>
+  <p class="sub">GRPO with TRL's <code>environment_factory</code> (LoRA r32, 8 rollouts per prompt). Each point is a checkpoint scored on the
+  same 192 held-out episodes; the shaded band is ±1 standard error around step 75.</p>
+  <div class="two">
+    <div class="chart" id="curve"></div>
+    <div class="card">
+      <ol class="story">
+        <li><b>Round 1 (steps 0–75):</b> 0.12 → 0.35. Truncated rollouts get −0.05, which teaches the model to answer in time.</li>
+        <li><b>Round 2, no KL penalty:</b> flat at 100 steps, then drops to 0.29 at 125. Rollouts grew longer (45% truncated) and entropy fell from 0.57 to 0.31: the start of a collapse.</li>
+        <li><b>Fixes (KL 0.02–0.04, masking truncated rollouts):</b> entropy stays flat and nothing collapses, but no checkpoint beats 0.35 beyond noise.</li>
+        <li><b>Masking from scratch fails:</b> with truncated rollouts masked, the base model never learns to finish (58% truncated, reward flat). The truncation penalty is the signal it learns from.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Episodes, side by side</h2>
+  <p class="sub">Real level-3 eval episodes (walls, look-alikes, noisy tools). Both models get the same scene and question.
+  Images are re-rendered by replaying each model's code on its seed; every replay reproduces the recorded score.</p>
+  <div class="tabs" id="tabs" role="tablist"></div>
+  <div id="viewer"><p class="sub">Loading episodes…</p></div>
+</section>
+
+<section>
+  <h2>Reproduction: SpatialClaw, Table 2 (Gemma-4-31B)</h2>
+  <p class="sub">200-sample subsets (the repository's seed-42 shuffle prefix) of MindCube and MMSI-Bench. Self-hosted runs use the
+  paper's own vLLM launcher settings (Gemma-4-31B-IT FP8, FP8 KV cache) and its unchanged model config.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Setting</th><th>Benchmark</th><th class="num">This reproduction</th><th class="num">Paper</th><th>Status</th></tr></thead>
+    <tbody id="repro"></tbody>
+  </table>
+  </div>
+</section>
+
+<footer>
+  Built for the NeurIPS 2026 ML Intern Reproductions hackathon. AI disclosure: built with Claude Code.
+</footer>
+</div>
+
+<script>
+// ---- theme toggle -------------------------------------------------------
+(function(){
+  const b=document.getElementById('theme');
+  let t=null; try{t=localStorage.getItem('sg-theme')}catch(e){}
+  if(t) document.documentElement.dataset.theme=t;
+  b.onclick=()=>{
+    const cur=document.documentElement.dataset.theme ||
+      (matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+    const nxt=cur==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=nxt;
+    try{localStorage.setItem('sg-theme',nxt)}catch(e){}
+  };
+})();
+
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const css=v=>`var(--${v})`;
+
+// ---- bar chart ----------------------------------------------------------
+(function(){
+  const rows=[
+    ['Guessing from the question',0.083,'s1'],
+    ['Qwen3.5-4B base',0.121,'s1'],
+    ['Qwen3.5-4B + GRPO (75 steps)',0.346,'s2'],
+    ['Gemma-4-31B (12 steps, thinking)',0.640,'s3'],
+    ['Scripted expert (tools only)',0.935,'s4'],
+  ];
+  const W=560,rowH=46,top=8,left=8,barX=232,barW=W-barX-48,H=top+rows.length*rowH+18;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mean score by agent">`;
+  rows.forEach(([n,v,c],i)=>{
+    const y=top+i*rowH;
+    s+=`<text class="lbl" x="${left}" y="${y+24}">${esc(n)}</text>`;
+    s+=`<rect x="${barX}" y="${y+10}" width="${barW}" height="20" rx="4" fill="${css('soft')}"/>`;
+    s+=`<rect x="${barX}" y="${y+10}" width="${Math.max(2,barW*v)}" height="20" rx="4" fill="${css(c)}"/>`;
+    s+=`<text class="val" x="${barX+barW*v+6}" y="${y+25}">${v.toFixed(2)}</text>`;
+  });
+  s+=`<text x="${barX}" y="${H-2}">0</text><text x="${barX+barW-6}" y="${H-2}">1</text></svg>`;
+  document.getElementById('bars').innerHTML=s;
+})();
+
+// ---- checkpoint curve ---------------------------------------------------
+(function(){
+  const series=[
+    {name:'Round 1',c:'s2',pts:[[0,.121],[75,.346]]},
+    {name:'Round 2 (no KL)',c:'s3',pts:[[75,.346],[100,.356],[125,.294]]},
+    {name:'KL 0.04 + mask',c:'s4',pts:[[75,.346],[100,.340],[125,.318],[150,.332],[175,.351]]},
+    {name:'mask only, lr 5e-6',c:'s5',pts:[[75,.346],[100,.303],[125,.357],[150,.311],[175,.310]]},
+  ];
+  const W=560,H=300,L=44,R=14,T=14,B=36,x0=0,x1=175,y0=0,y1=.45;
+  const X=x=>L+(x-x0)/(x1-x0)*(W-L-R), Y=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Eval score versus total GRPO steps">`;
+  for(let y=0;y<=.4001;y+=.1){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="${css('line')}"/>`+
+    `<text x="${L-8}" y="${Y(y)+4}" text-anchor="end">${y.toFixed(1)}</text>`;}
+  for(const x of [0,25,50,75,100,125,150,175]) s+=`<text x="${X(x)}" y="${H-B+18}" text-anchor="middle">${x}</text>`;
+  s+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle">total GRPO steps</text>`;
+  s+=`<rect x="${L}" y="${Y(.346+.033)}" width="${W-L-R}" height="${Y(.346-.033)-Y(.346+.033)}" fill="${css('accent-soft')}" opacity=".7"/>`;
+  for(const se of series){
+    s+=`<polyline fill="none" stroke="${css(se.c)}" stroke-width="2.5" points="${se.pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}"/>`;
+    for(const p of se.pts) s+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" fill="${css(se.c)}"><title>${esc(se.name)}: step ${p[0]}, ${p[1].toFixed(3)}</title></circle>`;
+  }
+  s+='</svg><div class="legend">'+series.map(se=>`<span><i style="background:${css(se.c)}"></i>${esc(se.name)}</span>`).join('')+'</div>';
+  document.getElementById('curve').innerHTML=s;
+})();
+
+// ---- reproduction table -------------------------------------------------
+(function(){
+  const rows=[
+    ['No-tool (via HF router, FP8)','MMSI-Bench','33.0','37.9','done'],
+    ['No-tool (via HF router, FP8)','MindCube','53.5','57.5','done'],
+    ['No-tool (self-hosted)','MindCube','—','57.5','running'],
+    ['No-tool (self-hosted)','MMSI-Bench','—','37.9','running'],
+    ['SpatialClaw (code mode)','MindCube','—','see paper','running'],
+    ['SpatialClaw (code mode)','MMSI-Bench','—','see paper','running'],
+  ];
+  const tag=s=>s==='done'?'<span class="tag ok">done</span>':'<span class="tag run">running</span>';
+  document.getElementById('repro').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td>`+
+    `<td class="num">${esc(r[2])}</td><td class="num">${esc(r[3])}</td><td>${tag(r[4])}</td></tr>`).join('');
+})();
+
+// ---- episode viewer -----------------------------------------------------
+const FAM={distance:'Distances',direction_pair:'Directions',closest:'Closest',count:'Counting',rotation:'Rotation',taller_pair:'Heights'};
+function img(b){return `<img loading="lazy" alt="rendered view" src="data:image/jpeg;base64,${b}">`}
+function runHTML(name,ep){
+  const sc=ep.truncated?null:ep.score;
+  const cls=(sc??0)>=0.5?'hi':'lo';
+  let h=`<div class="run"><div class="runhead"><h3>${esc(name)}</h3><span class="score ${cls}">${sc==null?'no answer':sc.toFixed(2)}</span></div>`;
+  ep.steps.forEach((st,i)=>{
+    h+=`<div class="step"><div class="n">Step ${i+1}</div>`;
+    if(st.reply&&st.reply.trim()) h+=`<pre class="out">${esc(st.reply)}</pre>`;
+    h+=`<pre>${esc(st.code.trim())}</pre><pre class="out">${esc(st.output)}</pre>`;
+    if(st.images.length) h+='<div>'+st.images.map(img).join('')+'</div>';
+    h+='</div>';
+  });
+  h+=`<div class="final">Answer: <code>${esc(JSON.stringify(ep.answer))}</code><br>Truth: <code>${esc(JSON.stringify(ep.ground_truth))}</code></div></div>`;
+  return h;
+}
+function show(eps,i){
+  document.querySelectorAll('.tab').forEach((t,j)=>t.setAttribute('aria-selected',j===i));
+  const e=eps[i], m=e.models, names=Object.keys(m), first=m[names[0]];
+  document.getElementById('viewer').innerHTML=
+    `<div class="task"><span class="tag">${esc(FAM[e.family]||e.family)} · level ${e.level} · seed ${e.seed}</span>`+
+    `<span class="tag ${e.kind==='win'?'ok':'no'}" style="margin-left:6px">${e.kind==='win'?'trained model wins':'trained model fails'}</span>`+
+    `<p class="q">${esc(first.question)}</p><div class="views">${first.views.map(img).join('')}</div></div>`+
+    `<div class="cols">${names.map(n=>runHTML(n,m[n])).join('')}</div>`;
+}
+fetch('data/episodes.json').then(r=>r.json()).then(d=>{
+  const eps=d.episodes, tabs=document.getElementById('tabs');
+  tabs.innerHTML=eps.map((e,i)=>`<button class="tab" role="tab" data-i="${i}">${esc(FAM[e.family]||e.family)}${e.kind==='loss'?' (a failure)':''}</button>`).join('');
+  tabs.onclick=ev=>{const b=ev.target.closest('.tab'); if(b) show(eps,+b.dataset.i)};
+  show(eps,0);
+}).catch(()=>{document.getElementById('viewer').innerHTML='<p class="sub">Could not load episodes.</p>'});
+</script>
+</body>
+</html>
