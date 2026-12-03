@@ -38,11 +38,16 @@ def _private_strings():
             out.append(v)
             if "@" in v:
                 out.append(v.split("@")[0])
+    import getpass
+    try:
+        out.append(getpass.getuser())  # the local login name shows up as the owner in `ls -l` output
+    except Exception:
+        pass
     return out
 
 
-PRIVATE = _private_strings()
-for _v in reversed(PRIVATE):  # full address before its local part
+PRIVATE = sorted(set(_private_strings()), key=len, reverse=True)  # longest first
+for _v in reversed(PRIVATE):  # inserted at the front, so the longest ends up first
     REDACT.insert(0, (re.compile(re.escape(_v), re.I), "<PRIVATE>"))
 LEAK = re.compile("|".join([r"hf_[A-Za-z0-9]{20,}"] + [re.escape(v) for v in PRIVATE]), re.I)
 
