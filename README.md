@@ -25,10 +25,10 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><h1>73.5%</h1><b>SpatialClaw on MindCube</b><br><sub>paper: 72.8% · reproduction ✅ verified</sub></td>
-<td align="center" width="25%"><h1>0.12 → 0.35</h1><b>Qwen3.5-4B after 75 GRPO steps</b><br><sub>same 192 held-out episodes</sub></td>
-<td align="center" width="25%"><h1>∞</h1><b>episodes, exact ground truth</b><br><sub>procedural scenes, nothing to leak</sub></td>
-<td align="center" width="25%"><h1>0.94</h1><b>scripted expert, same tools</b><br><sub>the headroom is real</sub></td>
+<td align="center" width="25%"><h2>73.5%</h2><b>SpatialClaw on MindCube</b><br><sub>paper: 72.8% · reproduction ✅ verified</sub></td>
+<td align="center" width="25%"><h2>0.12 → 0.35</h2><b>Qwen3.5-4B after 75 GRPO steps</b><br><sub>same 192 held-out episodes</sub></td>
+<td align="center" width="25%"><h2>∞</h2><b>episodes, exact ground truth</b><br><sub>procedural scenes, nothing to leak</sub></td>
+<td align="center" width="25%"><h2>0.94</h2><b>scripted expert, same tools</b><br><sub>the headroom is real</sub></td>
 </tr>
 </table>
 
@@ -102,29 +102,12 @@ print(round(float(np.hypot(*(a - b)[[0, 2]])), 2))  # floor distance between the
 
 ### The tools (exactly what the agent gets back)
 
-<table>
-<tr>
-<th align="center"><code>views[0]</code></th>
-<th align="center"><code>depth(0)</code></th>
-<th align="center"><code>segment(0, "sphere")</code></th>
-<th align="center"><code>to_world(0, points(0))</code></th>
-<th align="center"><code>look(turn=120)</code></th>
-</tr>
-<tr>
-<td><img src="docs/assets/tool_rgb.png" width="160" alt="RGB view"></td>
-<td><img src="docs/assets/tool_depth.png" width="160" alt="depth map"></td>
-<td><img src="docs/assets/tool_segment.png" width="160" alt="segmentation masks"></td>
-<td><img src="docs/assets/tool_world.png" width="160" alt="top-down world-frame point cloud"></td>
-<td><img src="docs/assets/tool_look.png" width="160" alt="new view from look()"></td>
-</tr>
-<tr>
-<td><sub>the image the agent starts with</sub></td>
-<td><sub>metric depth in metres (noisy from level 1)</sub></td>
-<td><sub>one mask per visible instance, <b>no identity</b>: the same object in two views is not linked</sub></td>
-<td><sub>every pixel lifted to world coordinates, seen from above. The black wedges are what the walls hide.</sub></td>
-<td><sub>a brand-new rendered view, for 0.02 reward</sub></td>
-</tr>
-</table>
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/strip_tools_dark.png">
+  <img src="docs/assets/strip_tools_light.png" width="100%" alt="What views[0], depth(0), segment(0, 'sphere'), to_world(0, points(0)) and look(turn=120) return">
+</picture>
+</p>
 
 <sub>Generated from the kernel's own tool session (`scripts/make_readme_assets.py`), so these are the exact arrays an
 agent receives, noise included.</sub>
@@ -171,13 +154,16 @@ answer sits on a decision boundary.
 
 ### A curriculum that gets genuinely hard
 
-| <img src="docs/assets/level_0.png" width="190" alt="level 0"> | <img src="docs/assets/level_1.png" width="190" alt="level 1"> | <img src="docs/assets/level_2.png" width="190" alt="level 2"> | <img src="docs/assets/level_3.png" width="190" alt="level 3"> |
-|:-:|:-:|:-:|:-:|
-| **Level 0**: 4 objects, exact tools | **Level 1**: 5 objects, 1 wall, noisy tools | **Level 2**: 7 objects, 2 walls, look-alikes¹ | **Level 3**: 8 objects, 3 walls, smaller gaps |
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/strip_levels_dark.png">
+  <img src="docs/assets/strip_levels_light.png" width="100%" alt="Example scenes at curriculum levels 0 to 3">
+</picture>
+</p>
 
 Shapes come in cubes, spheres, cylinders and planks, in 11 colours. Grey walls are obstacles, never objects. Noisy
-tools add a per-view depth scale error, per-pixel depth noise and thinned masks. ¹ In counting tasks from level 2, two
-objects of the counted shape often share a colour, so they can only be told apart by position.
+tools add a per-view depth scale error, per-pixel depth noise and thinned masks. In counting tasks from level 2, two objects of
+the counted shape often share a colour, so they can only be told apart by position.
 
 ### Self-play: an LLM designs scenes, a verifier keeps it honest
 
@@ -269,14 +255,12 @@ Per-family tables: [`results/summary.md`](results/summary.md).
 
 ### Training with GRPO
 
-```mermaid
-flowchart LR
-    P["prompt row<br/>seed · level · family<br/>question + view 0"] --> R["8 rollouts<br/>Qwen3.5-4B + LoRA<br/>(vLLM, colocated)"]
-    R -- "run_python tool calls" --> E["SpatialGym<br/>one env per rollout"]
-    E -- "reward" --> G["group-relative<br/>advantages"]
-    G --> U["LoRA r32 update<br/>TRL GRPOTrainer"]
-    U -.->|next batch| R
-```
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram_training_dark.png">
+  <img src="docs/assets/diagram_training_light.png" width="100%" alt="GRPO training loop: prompt row, 8 rollouts, SpatialGym, group-relative advantages, LoRA update">
+</picture>
+</p>
 
 <p align="center">
 <picture>
@@ -332,23 +316,12 @@ and `-v4`, `-v5a` … `-v5d`. Evals and training logs: [`anugrah55/spatialgym-ru
 
 ## 🏗️ Architecture
 
-```mermaid
-flowchart LR
-    subgraph GEN["🎲 generator"]
-        direction TB
-        SC["procedural scene<br/>4 shapes × 11 colours<br/>walls · look-alikes"] --> TK["task + question<br/>margin-checked answer"]
-    end
-    subgraph ENV["🧊 SpatialGym server · OpenEnv · FastAPI + WebSocket"]
-        direction TB
-        RT["numpy ray tracer<br/>RGB · exact depth · instance ids"] --> KN["sandboxed Python kernel<br/>depth · points · to_world · segment · look"] --> SCR["scorer<br/>score − look and cell costs"]
-    end
-    GEN --> ENV
-    TRL["TRL GRPOTrainer<br/>environment_factory"] <--> ENV
-    VLM["any VLM agent<br/>vLLM · HF router · OpenAI API"] <--> ENV
-    UI["Gradio playground<br/>for humans"] <--> ENV
-    DES["designer LLM<br/>self-play"] -- "scene JSON" --> VER{"verifier: valid<br/>and expert-solvable?"}
-    VER -- "accepted" --> ENV
-```
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram_architecture_dark.png">
+  <img src="docs/assets/diagram_architecture_light.png" width="100%" alt="Architecture: clients, the SpatialGym server pipeline, and the self-play loop">
+</picture>
+</p>
 
 <details>
 <summary><b>Repository layout</b></summary>
@@ -430,9 +403,12 @@ trainer = GRPOTrainer(
     model="Qwen/Qwen3.5-4B",
     args=GRPOConfig(use_vllm=True, vllm_mode="colocate", num_generations=8,
                     max_tool_calling_iterations=8, beta=0.02, learning_rate=1e-5),
-    train_dataset=build_dataset(1600, levels=[0, 1, 1, 2]),  # question + first view(s), one row per seed
-    environment_factory=SpatialGymToolEnv,                   # reset() / run_python() tool / get_reward()
-    peft_config=LoraConfig(r=32, lora_alpha=64, target_modules="all-linear", task_type="CAUSAL_LM"),
+    # one row per seed: the question and the first view(s)
+    train_dataset=build_dataset(1600, levels=[0, 1, 1, 2]),
+    # one env per rollout: reset(), the run_python() tool, get_reward()
+    environment_factory=SpatialGymToolEnv,
+    peft_config=LoraConfig(r=32, lora_alpha=64, target_modules="all-linear",
+                           task_type="CAUSAL_LM"),
 )
 trainer.train()
 ```

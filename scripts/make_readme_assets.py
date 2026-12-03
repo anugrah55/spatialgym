@@ -49,9 +49,26 @@ TEXT, DIM, BLUE = (230, 237, 243), (139, 148, 158), (88, 166, 255)
 GREEN, RED, PURPLE, ORANGE = (63, 185, 80), (248, 81, 73), (210, 168, 255), (255, 166, 87)
 
 
-def save_gif(frames, durations, path, colors=200):
-    pal = [f.convert("RGB").quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-           for f in frames]
+def save_gif(frames, durations, path, colors=200, swatches=None):
+    """Per-frame palettes by default. With `swatches`, one shared palette built from the frames plus those exact
+    colours, so small UI accents (window dots, highlights) keep their colour instead of being merged away."""
+    if swatches:
+        thumbs = [f.convert("RGB").resize((f.width // 4, f.height // 4)) for f in frames[:: max(1, len(frames) // 8)]]
+        sw = Image.new("RGB", (len(swatches) * 24, 24 * 6))
+        ds = ImageDraw.Draw(sw)
+        for k, c in enumerate(swatches):
+            ds.rectangle((k * 24, 0, k * 24 + 23, 24 * 6), fill=c)
+        mosaic = Image.new("RGB", (max(max(t.width for t in thumbs), sw.width), sum(t.height for t in thumbs) + sw.height))
+        y = 0
+        for t in thumbs:
+            mosaic.paste(t, (0, y))
+            y += t.height
+        mosaic.paste(sw, (0, y))
+        palimg = mosaic.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+        pal = [f.convert("RGB").quantize(palette=palimg, dither=Image.Dither.NONE) for f in frames]
+    else:
+        pal = [f.convert("RGB").quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+               for f in frames]
     pal[0].save(path, save_all=True, append_images=pal[1:], duration=durations, loop=0, optimize=True,
                 disposal=2)
     print(f"  {os.path.relpath(path, ROOT)}  {len(frames)} frames  {os.path.getsize(path) / 1e6:.2f} MB")
@@ -295,7 +312,9 @@ def episode(family: str = "count", kind: str = "win"):
                 font=f_small, fill=DIM)
     frames.append(Image.alpha_composite(last, card).convert("RGB"))
     durs.append(6500)
-    save_gif(frames, durs, os.path.join(OUT, f"episode_{family}.gif"), colors=256)
+    save_gif(frames, durs, os.path.join(OUT, f"episode_{family}.gif"), colors=256,
+             swatches=[(255, 95, 86), (255, 189, 46), (39, 201, 63), BLUE, GREEN, RED, ORANGE, PURPLE, TEXT, DIM, BG,
+                       PANEL, BORDER, (1, 4, 9), (165, 214, 255), (121, 192, 255), (255, 123, 114)])
     return frames
 
 
@@ -411,10 +430,15 @@ def families(level: int = 2):
         ims = [Image.fromarray(render(scene, c).rgb) for c in task.initial_views]
         if len(ims) == 1:
             tile = ims[0]
-        else:  # rotation: the two views side by side
-            tile = Image.new("RGB", (384 * 2 + 8, 384), BG)
+        else:  # rotation: the two views stacked, each cropped to the band that holds the objects, square overall
+            tile = Image.new("RGB", (384, 384), BG)
+            lab_f = font(17, "Semibold")
             for j, im in enumerate(ims[:2]):
-                tile.paste(im, (j * 392, 0))
+                band = im.crop((0, 130, 384, 318))
+                tile.paste(band, (0, j * 196))
+                d = ImageDraw.Draw(tile)
+                rounded(d, (8, j * 196 + 8, 84, j * 196 + 34), 9, fill=BG)
+                d.text((17, j * 196 + 11), f"view {j}", font=lab_f, fill=(255, 255, 255))
         _save(tile, f"family_{fam}.png")
         info[fam] = {"question": task.question, "answer_format": task.answer_format, "truth": task.gt}
     json.dump(info, open(os.path.join(OUT, "families.json"), "w"), indent=1, default=str)
@@ -576,8 +600,188 @@ def flight(n_between: int = 12, S: int = 400):
     save_gif(frames, durs, os.path.join(OUT, "camera_flight.gif"), colors=200)
 
 
+# ---------------------------------------------------------------- 7. composed strips + diagrams (light + dark)
+CARD = {
+    "dark": dict(bg=(13, 17, 23), panel=(22, 27, 34), border=(48, 54, 61), text=(230, 237, 243), dim=(145, 152, 161),
+                 blue=(88, 166, 255), green=(63, 185, 80), orange=(255, 166, 87), purple=(210, 168, 255),
+                 code=(165, 214, 255)),
+    "light": dict(bg=(255, 255, 255), panel=(246, 248, 250), border=(208, 215, 222), text=(31, 35, 40),
+                  dim=(89, 99, 110), blue=(9, 105, 218), green=(26, 127, 55), orange=(188, 76, 0),
+                  purple=(130, 80, 223), code=(10, 48, 105)),
+}
+
+
+def _wrap(d, text, f, width):
+    lines, cur = [], ""
+    for w in text.split():
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=f) <= width:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    return lines + ([cur] if cur else [])
+
+
+def _strip(tiles, labels, captions, name, mono_labels=False, tile=300, gap=22, m=26):
+    for theme, c in CARD.items():
+        f_lab = font(19, "Bold", mono=True) if mono_labels else font(20, "Bold")
+        f_cap = font(16, "Medium")
+        W = m * 2 + len(tiles) * tile + (len(tiles) - 1) * gap
+        probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+        cap_lines = [_wrap(probe, cap, f_cap, tile) for cap in captions]
+        H = m + 34 + tile + 14 + max(len(cl) for cl in cap_lines) * 22 + m
+        img = Image.new("RGB", (W, H), c["bg"])
+        d = ImageDraw.Draw(img)
+        rounded(d, (0, 0, W - 1, H - 1), 18, fill=c["panel"], outline=c["border"], width=2)
+        for k, (t, lab, cl) in enumerate(zip(tiles, labels, cap_lines)):
+            x = m + k * (tile + gap)
+            d.text((x, m), lab, font=f_lab, fill=c["code"] if mono_labels else c["text"])
+            img.paste(t.resize((tile, tile), Image.LANCZOS), (x, m + 34))
+            rounded(d, (x - 1, m + 33, x + tile, m + 34 + tile), 8, outline=c["border"], width=2)
+            y = m + 34 + tile + 12
+            for ln in cl:
+                d.text((x, y), ln, font=f_cap, fill=c["dim"])
+                y += 22
+        _save(img, f"{name}_{theme}.png")
+
+
+def strips():
+    names = ["tool_rgb", "tool_depth", "tool_segment", "tool_world", "tool_look"]
+    tiles = [Image.open(os.path.join(OUT, n + ".png")).convert("RGB") for n in names]
+    _strip(tiles, ["views[0]", "depth(0)", 'segment(0, "sphere")', "to_world(0, points(0))", "look(turn=120)"],
+           ["the image the agent starts with", "metric depth in metres, noisy from level 1",
+            "one mask per instance, with no identity across views",
+            "every pixel in world coordinates, seen from above: black wedges are hidden by walls",
+            "a brand-new rendered view, for 0.02 reward"], "strip_tools", mono_labels=True)
+    tiles = [Image.open(os.path.join(OUT, f"level_{k}.png")).convert("RGB") for k in range(4)]
+    _strip(tiles, ["Level 0", "Level 1", "Level 2", "Level 3"],
+           ["4 objects, exact tools", "5 objects, 1 wall, noisy tools", "7 objects, 2 walls, look-alikes in counting",
+            "8 objects, 3 walls, smaller gaps between objects"], "strip_levels", tile=340)
+
+
+def _box(d, x, y, w, h, title, sub, c, accent, f_t, f_s, fill=None):
+    rounded(d, (x, y, x + w, y + h), 16, fill=fill or c["panel"], outline=c["border"], width=2)
+    d.rounded_rectangle((x, y, x + 8, y + h), radius=4, fill=accent)
+    tx = x + 26
+    lines = _wrap(d, title, f_t, w - 44)
+    sub_lines = []
+    for part in sub.split("\n"):
+        sub_lines += _wrap(d, part, f_s, w - 44)
+    total = len(lines) * 34 + len(sub_lines) * 27
+    yy = y + (h - total) // 2
+    for ln in lines:
+        d.text((tx, yy), ln, font=f_t, fill=c["text"])
+        yy += 34
+    for ln in sub_lines:
+        d.text((tx, yy), ln, font=f_s, fill=c["dim"])
+        yy += 27
+
+
+def _arrow(d, pts, col, width=4, head=14, both=False, dashed=False):
+    pts = [tuple(map(float, p)) for p in pts]
+    for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        if dashed:
+            L = math.hypot(x2 - x1, y2 - y1)
+            n = max(1, int(L // 18))
+            for i in range(0, n, 2):
+                a, b = i / n, min(1, (i + 1) / n)
+                d.line((x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b), fill=col,
+                       width=width)
+        else:
+            d.line((x1, y1, x2, y2), fill=col, width=width)
+
+    def tip(p_from, p_to):
+        (x1, y1), (x2, y2) = p_from, p_to
+        a = math.atan2(y2 - y1, x2 - x1)
+        d.polygon([(x2, y2), (x2 - head * math.cos(a - 0.45), y2 - head * math.sin(a - 0.45)),
+                   (x2 - head * math.cos(a + 0.45), y2 - head * math.sin(a + 0.45))], fill=col)
+
+    tip(pts[-2], pts[-1])
+    if both:
+        tip(pts[1], pts[0])
+
+
+def _label(d, x, y, text, c, f, col=None):
+    w = d.textlength(text, font=f)
+    rounded(d, (x - w / 2 - 10, y - 15, x + w / 2 + 10, y + 15), 10, fill=c["bg"], outline=c["border"], width=1)
+    d.text((x - w / 2, y - 12), text, font=f, fill=col or c["dim"])
+
+
+def diagrams():
+    for theme, c in CARD.items():
+        f_t, f_s, f_l, f_h = font(27, "Bold"), font(20, "Medium"), font(18, "Semibold"), font(23, "Heavy")
+        # ---- architecture
+        W, H = 1850, 980
+        img = Image.new("RGB", (W, H), c["bg"])
+        d = ImageDraw.Draw(img)
+        d.text((40, 34), "CLIENTS", font=f_l, fill=c["dim"])
+        clients = [("TRL GRPOTrainer", "environment_factory:\none environment per rollout", c["blue"]),
+                   ("Any VLM agent", "vLLM, the HF router or any\nOpenAI-compatible API", c["orange"]),
+                   ("Gradio playground", "play an episode by hand,\nor watch the scripted expert", c["purple"])]
+        cy = [120, 400, 680]
+        for (t, s_, a), y in zip(clients, cy):
+            _box(d, 40, y, 395, 200, t, s_, c, a, f_t, f_s)
+        sx0, sx1 = 590, 1230
+        rounded(d, (sx0, 70, sx1, H - 40), 22, fill=c["bg"], outline=c["blue"], width=3)
+        d.text((sx0 + 28, 92), "SpatialGym server", font=f_h, fill=c["text"])
+        d.text((sx0 + 28, 124), "OpenEnv · FastAPI + WebSocket · Docker", font=f_s, fill=c["dim"])
+        stages = [("Scene + task generator", "4 shapes × 11 colours, walls, look-alikes;\nmargin-checked answers", c["green"]),
+                  ("Ray tracer (pure numpy)", "RGB, exact depth, instance ids;\nabout 0.5 s per view on a CPU", c["green"]),
+                  ("Sandboxed Python kernel", "depth · points · to_world · segment\nlook · show · answer", c["green"]),
+                  ("Scorer", "reward = score − 0.02·looks − 0.01·(cells − 1)", c["green"])]
+        sy = [176, 366, 556, 746]
+        for (t, s_, a), y in zip(stages, sy):
+            _box(d, sx0 + 30, y, sx1 - sx0 - 60, 150, t, s_, c, a, f_t, f_s)
+        for y1, y2 in zip(sy, sy[1:]):
+            _arrow(d, [((sx0 + sx1) / 2, y1 + 150), ((sx0 + sx1) / 2, y2 - 2)], c["dim"], width=3, head=12)
+        for y in cy:
+            _arrow(d, [(437, y + 100), (sx0 - 4, y + 100)], c["dim"], width=3, head=13, both=True)
+        _label(d, (437 + sx0) / 2, cy[0] + 64, "reset · step", c, f_l)
+        d.text((1300, 34), "SELF-PLAY", font=f_l, fill=c["dim"])
+        _box(d, 1300, 120, 460, 190, "Designer LLM", "writes new scenes as JSON;\nrewarded when the solver fails", c,
+             c["orange"], f_t, f_s)
+        _box(d, 1300, 400, 460, 210, "Verifier", "physically valid, and solvable\nby the scripted expert with\nthe agent's own tools?", c,
+             c["orange"], f_t, f_s)
+        _arrow(d, [(1530, 312), (1530, 398)], c["dim"], width=3, head=12)
+        _label(d, 1530, 355, "scene JSON", c, f_l)
+        _arrow(d, [(1298, 505), (1265, 505), (1265, 251), (sx1 + 2, 251)], c["green"], width=3, head=13)
+        _label(d, 1265, 380, "accepted", c, f_l, col=c["green"])
+        _arrow(d, [(1762, 505), (1784, 505), (1784, 215), (1764, 215)], c["orange"], width=3, head=12, dashed=True)
+        _label(d, 1784, 360, "reward", c, f_l, col=c["orange"])
+        d.text((1300, 650), "DESIGNER REWARD", font=f_l, fill=c["dim"])
+        for k, ln in enumerate(["invalid scene:  −0.2", "unfair (expert scores < 0.8):  0",
+                                "accepted:  1 − the solver's score"]):
+            d.text((1300, 686 + k * 32), ln, font=f_s, fill=c["text"] if k == 2 else c["dim"])
+        _save(img, f"diagram_architecture_{theme}.png")
+
+        # ---- GRPO training loop
+        W, H = 1800, 470
+        img = Image.new("RGB", (W, H), c["bg"])
+        d = ImageDraw.Draw(img)
+        boxes = [("Prompt row", "seed · level · family\nquestion + view 0", c["dim"]),
+                 ("8 rollouts", "Qwen3.5-4B + LoRA\nsampled with vLLM", c["blue"]),
+                 ("SpatialGym", "one environment per rollout\nrun_python tool calls", c["green"]),
+                 ("Advantages", "each reward vs. the\nmean of its group of 8", c["orange"]),
+                 ("LoRA update", "TRL GRPOTrainer\nLoRA r = 32, lr 1e-5", c["purple"])]
+        bw, bh, gap, y0 = 290, 200, 60, 70
+        xs = [40 + k * (bw + gap) for k in range(5)]
+        for (t, s_, a), x in zip(boxes, xs):
+            _box(d, x, y0, bw, bh, t, s_, c, a, f_t, f_s)
+        mid = y0 + bh / 2
+        _arrow(d, [(xs[0] + bw + 2, mid), (xs[1] - 4, mid)], c["dim"], width=3, head=13)
+        _arrow(d, [(xs[1] + bw + 2, mid), (xs[2] - 4, mid)], c["dim"], width=3, head=13, both=True)
+        _arrow(d, [(xs[2] + bw + 2, mid), (xs[3] - 4, mid)], c["dim"], width=3, head=13)
+        _arrow(d, [(xs[3] + bw + 2, mid), (xs[4] - 4, mid)], c["dim"], width=3, head=13)
+        _label(d, (xs[2] + bw + xs[3]) / 2, y0 - 32, "rewards", c, f_l)
+        _arrow(d, [(xs[4] + bw / 2, y0 + bh + 2), (xs[4] + bw / 2, 380), (xs[1] + bw / 2, 380), (xs[1] + bw / 2, y0 + bh + 4)],
+               c["purple"], width=3, head=13, dashed=True)
+        _label(d, (xs[1] + xs[4] + bw) / 2, 380, "next batch, with the updated policy", c, f_l, col=c["purple"])
+        _save(img, f"diagram_training_{theme}.png")
+
+
 ALL = {"hero": hero, "episode": episode, "tools": tools, "curriculum": curriculum, "families": families,
-       "charts": charts, "flight": flight}
+       "charts": charts, "flight": flight, "strips": strips, "diagrams": diagrams}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
