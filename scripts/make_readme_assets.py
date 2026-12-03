@@ -623,41 +623,44 @@ def _wrap(d, text, f, width):
     return lines + ([cur] if cur else [])
 
 
-def _strip(tiles, labels, captions, name, mono_labels=False, tile=300, gap=22, m=26):
+def _strip(tiles, labels, captions, name, mono_labels=False, tile=260, gap=20, m=24, cap_px=27, lab_px=23):
+    """Tiles in a row on a card. Sized for GitHub, which shows README images about 740-880 px wide: the type is
+    large on the canvas so it stays readable after scaling down."""
     for theme, c in CARD.items():
-        f_lab = font(19, "Bold", mono=True) if mono_labels else font(20, "Bold")
-        f_cap = font(16, "Medium")
+        f_lab = font(lab_px, "Bold", mono=True) if mono_labels else font(lab_px + 4, "Bold")
+        f_cap = font(cap_px, "Medium")
+        line = int(cap_px * 1.28)
         W = m * 2 + len(tiles) * tile + (len(tiles) - 1) * gap
         probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
         cap_lines = [_wrap(probe, cap, f_cap, tile) for cap in captions]
-        H = m + 34 + tile + 14 + max(len(cl) for cl in cap_lines) * 22 + m
+        top = m + lab_px + 18
+        H = top + tile + 14 + max(len(cl) for cl in cap_lines) * line + m
         img = Image.new("RGB", (W, H), c["bg"])
         d = ImageDraw.Draw(img)
         rounded(d, (0, 0, W - 1, H - 1), 18, fill=c["panel"], outline=c["border"], width=2)
         for k, (t, lab, cl) in enumerate(zip(tiles, labels, cap_lines)):
             x = m + k * (tile + gap)
             d.text((x, m), lab, font=f_lab, fill=c["code"] if mono_labels else c["text"])
-            img.paste(t.resize((tile, tile), Image.LANCZOS), (x, m + 34))
-            rounded(d, (x - 1, m + 33, x + tile, m + 34 + tile), 8, outline=c["border"], width=2)
-            y = m + 34 + tile + 12
+            img.paste(t.resize((tile, tile), Image.LANCZOS), (x, top))
+            rounded(d, (x - 1, top - 1, x + tile, top + tile), 8, outline=c["border"], width=2)
+            y = top + tile + 12
             for ln in cl:
                 d.text((x, y), ln, font=f_cap, fill=c["dim"])
-                y += 22
+                y += line
         _save(img, f"{name}_{theme}.png")
 
 
 def strips():
     names = ["tool_rgb", "tool_depth", "tool_segment", "tool_world", "tool_look"]
     tiles = [Image.open(os.path.join(OUT, n + ".png")).convert("RGB") for n in names]
-    _strip(tiles, ["views[0]", "depth(0)", 'segment(0, "sphere")', "to_world(0, points(0))", "look(turn=120)"],
-           ["the image the agent starts with", "metric depth in metres, noisy from level 1",
-            "one mask per instance, with no identity across views",
-            "every pixel in world coordinates, seen from above: black wedges are hidden by walls",
-            "a brand-new rendered view, for 0.02 reward"], "strip_tools", mono_labels=True)
+    _strip(tiles, ["views[0]", "depth(0)", 'segment(0,"sphere")', "to_world(0, pts)", "look(turn=120)"],
+           ["the starting image", "depth in metres, noisy from level 1", "one mask per instance, no identity",
+            "lifted to the world, from above: black = hidden", "a new view, costs 0.02"],
+           "strip_tools", mono_labels=True)
     tiles = [Image.open(os.path.join(OUT, f"level_{k}.png")).convert("RGB") for k in range(4)]
     _strip(tiles, ["Level 0", "Level 1", "Level 2", "Level 3"],
-           ["4 objects, exact tools", "5 objects, 1 wall, noisy tools", "7 objects, 2 walls, look-alikes in counting",
-            "8 objects, 3 walls, smaller gaps between objects"], "strip_levels", tile=340)
+           ["4 objects, exact tools", "5 objects, 1 wall, noisy tools", "7 objects, 2 walls, look-alikes",
+            "8 objects, 3 walls, tight gaps"], "strip_levels", tile=300, cap_px=29, lab_px=26)
 
 
 def _box(d, x, y, w, h, title, sub, c, accent, f_t, f_s, fill=None):
@@ -668,14 +671,16 @@ def _box(d, x, y, w, h, title, sub, c, accent, f_t, f_s, fill=None):
     sub_lines = []
     for part in sub.split("\n"):
         sub_lines += _wrap(d, part, f_s, w - 44)
-    total = len(lines) * 34 + len(sub_lines) * 27
+    lt, ls = int(f_t.size * 1.25), int(f_s.size * 1.3)
+    total = len(lines) * lt + 6 + len(sub_lines) * ls
     yy = y + (h - total) // 2
     for ln in lines:
         d.text((tx, yy), ln, font=f_t, fill=c["text"])
-        yy += 34
+        yy += lt
+    yy += 6
     for ln in sub_lines:
         d.text((tx, yy), ln, font=f_s, fill=c["dim"])
-        yy += 27
+        yy += ls
 
 
 def _arrow(d, pts, col, width=4, head=14, both=False, dashed=False):
@@ -709,74 +714,80 @@ def _label(d, x, y, text, c, f, col=None):
 
 
 def diagrams():
+    """Architecture (top to bottom) and the GRPO loop, on ~1100 px canvases so the type survives GitHub's scaling."""
     for theme, c in CARD.items():
-        f_t, f_s, f_l, f_h = font(27, "Bold"), font(20, "Medium"), font(18, "Semibold"), font(23, "Heavy")
+        f_t, f_s, f_l, f_h, f_hs = font(30, "Bold"), font(23, "Medium"), font(21, "Semibold"), font(31, "Heavy"), font(22, "Medium")
         # ---- architecture
-        W, H = 1850, 980
+        W, H = 1100, 1195
         img = Image.new("RGB", (W, H), c["bg"])
         d = ImageDraw.Draw(img)
-        d.text((40, 34), "CLIENTS", font=f_l, fill=c["dim"])
-        clients = [("TRL GRPOTrainer", "environment_factory:\none environment per rollout", c["blue"]),
-                   ("Any VLM agent", "vLLM, the HF router or any\nOpenAI-compatible API", c["orange"]),
-                   ("Gradio playground", "play an episode by hand,\nor watch the scripted expert", c["purple"])]
-        cy = [120, 400, 680]
-        for (t, s_, a), y in zip(clients, cy):
-            _box(d, 40, y, 395, 200, t, s_, c, a, f_t, f_s)
-        sx0, sx1 = 590, 1230
-        rounded(d, (sx0, 70, sx1, H - 40), 22, fill=c["bg"], outline=c["blue"], width=3)
-        d.text((sx0 + 28, 92), "SpatialGym server", font=f_h, fill=c["text"])
-        d.text((sx0 + 28, 124), "OpenEnv · FastAPI + WebSocket · Docker", font=f_s, fill=c["dim"])
-        stages = [("Scene + task generator", "4 shapes × 11 colours, walls, look-alikes;\nmargin-checked answers", c["green"]),
-                  ("Ray tracer (pure numpy)", "RGB, exact depth, instance ids;\nabout 0.5 s per view on a CPU", c["green"]),
-                  ("Sandboxed Python kernel", "depth · points · to_world · segment\nlook · show · answer", c["green"]),
-                  ("Scorer", "reward = score − 0.02·looks − 0.01·(cells − 1)", c["green"])]
-        sy = [176, 366, 556, 746]
-        for (t, s_, a), y in zip(stages, sy):
-            _box(d, sx0 + 30, y, sx1 - sx0 - 60, 150, t, s_, c, a, f_t, f_s)
-        for y1, y2 in zip(sy, sy[1:]):
-            _arrow(d, [((sx0 + sx1) / 2, y1 + 150), ((sx0 + sx1) / 2, y2 - 2)], c["dim"], width=3, head=12)
-        for y in cy:
-            _arrow(d, [(437, y + 100), (sx0 - 4, y + 100)], c["dim"], width=3, head=13, both=True)
-        _label(d, (437 + sx0) / 2, cy[0] + 64, "reset · step", c, f_l)
-        d.text((1300, 34), "SELF-PLAY", font=f_l, fill=c["dim"])
-        _box(d, 1300, 120, 460, 190, "Designer LLM", "writes new scenes as JSON;\nrewarded when the solver fails", c,
+        d.text((25, 20), "CLIENTS", font=f_l, fill=c["dim"])
+        clients = [("TRL GRPOTrainer", "environment_factory:\none env per rollout", c["blue"]),
+                   ("Any VLM agent", "vLLM, HF router, any\nOpenAI-compatible API", c["orange"]),
+                   ("Gradio playground", "play by hand, or watch\nthe scripted expert", c["purple"])]
+        cxs = [25, 385, 745]
+        for (t, s_, a), x in zip(clients, cxs):
+            _box(d, x, 58, 330, 190, t, s_, c, a, f_t, f_s)
+        sy0, sy1 = 330, 820
+        for x in cxs:
+            _arrow(d, [(x + 165, 250), (x + 165, sy0 - 3)], c["dim"], width=3, head=13, both=True)
+        _label(d, 550, 290, "reset · step · state", c, f_l)
+        rounded(d, (25, sy0, 1075, sy1), 22, fill=c["bg"], outline=c["blue"], width=3)
+        d.text((50, sy0 + 20), "SpatialGym server", font=f_h, fill=c["text"])
+        d.text((50, sy0 + 62), "OpenEnv · FastAPI + WebSocket · Docker", font=f_hs, fill=c["dim"])
+        stages = [("Generator", "scene + question,\nmargin-checked\nanswer"),
+                  ("Ray tracer", "pure numpy:\nRGB, exact depth,\ninstance ids"),
+                  ("Kernel", "sandboxed Python:\ndepth, points,\nsegment, look"),
+                  ("Scorer", "score − 0.02·looks\n− 0.01·(cells − 1)")]
+        bw, gap = 228, 30
+        sxs = [49 + k * (bw + gap) for k in range(4)]
+        for (t, s_), x in zip(stages, sxs):
+            _box(d, x, sy0 + 120, bw, 300, t, s_, c, c["green"], f_t, f_s)
+        for x1, x2 in zip(sxs, sxs[1:]):
+            _arrow(d, [(x1 + bw + 2, sy0 + 270), (x2 - 3, sy0 + 270)], c["dim"], width=3, head=12)
+        # self-play
+        py = 900
+        d.text((25, py - 38), "SELF-PLAY", font=f_l, fill=c["dim"])
+        _box(d, 25, py, 420, 200, "Verifier", "physically valid, and solved\nby the scripted expert\nwith the agent's tools?", c,
              c["orange"], f_t, f_s)
-        _box(d, 1300, 400, 460, 210, "Verifier", "physically valid, and solvable\nby the scripted expert with\nthe agent's own tools?", c,
+        _box(d, 655, py, 420, 200, "Designer LLM", "writes new scenes as JSON,\nrewarded when the\nsolver fails", c,
              c["orange"], f_t, f_s)
-        _arrow(d, [(1530, 312), (1530, 398)], c["dim"], width=3, head=12)
-        _label(d, 1530, 355, "scene JSON", c, f_l)
-        _arrow(d, [(1298, 505), (1265, 505), (1265, 251), (sx1 + 2, 251)], c["green"], width=3, head=13)
-        _label(d, 1265, 380, "accepted", c, f_l, col=c["green"])
-        _arrow(d, [(1762, 505), (1784, 505), (1784, 215), (1764, 215)], c["orange"], width=3, head=12, dashed=True)
-        _label(d, 1784, 360, "reward", c, f_l, col=c["orange"])
-        d.text((1300, 650), "DESIGNER REWARD", font=f_l, fill=c["dim"])
-        for k, ln in enumerate(["invalid scene:  −0.2", "unfair (expert scores < 0.8):  0",
-                                "accepted:  1 − the solver's score"]):
-            d.text((1300, 686 + k * 32), ln, font=f_s, fill=c["text"] if k == 2 else c["dim"])
+        _arrow(d, [(653, py + 100), (448, py + 100)], c["dim"], width=3, head=13)
+        _label(d, 550, py + 70, "scene JSON", c, f_l)
+        gx = sxs[0] + bw / 2
+        _arrow(d, [(gx, py - 2), (gx, sy1 + 3)], c["green"], width=3, head=13)
+        _label(d, gx + 70, (py + sy1) / 2, "accepted", c, f_l, col=c["green"])
+        _arrow(d, [(235, py + 202), (235, py + 250), (865, py + 250), (865, py + 203)], c["orange"], width=3, head=12,
+               dashed=True)
+        _label(d, 550, py + 250, "designer reward: −0.2 invalid · 0 unfair · 1 − solver score", c, f_l,
+               col=c["orange"])
         _save(img, f"diagram_architecture_{theme}.png")
 
-        # ---- GRPO training loop
-        W, H = 1800, 470
+        # ---- GRPO training loop: a two-row cycle
+        W, H = 1100, 640
         img = Image.new("RGB", (W, H), c["bg"])
         d = ImageDraw.Draw(img)
-        boxes = [("Prompt row", "seed · level · family\nquestion + view 0", c["dim"]),
-                 ("8 rollouts", "Qwen3.5-4B + LoRA\nsampled with vLLM", c["blue"]),
-                 ("SpatialGym", "one environment per rollout\nrun_python tool calls", c["green"]),
-                 ("Advantages", "each reward vs. the\nmean of its group of 8", c["orange"]),
-                 ("LoRA update", "TRL GRPOTrainer\nLoRA r = 32, lr 1e-5", c["purple"])]
-        bw, bh, gap, y0 = 290, 200, 60, 70
-        xs = [40 + k * (bw + gap) for k in range(5)]
-        for (t, s_, a), x in zip(boxes, xs):
-            _box(d, x, y0, bw, bh, t, s_, c, a, f_t, f_s)
-        mid = y0 + bh / 2
-        _arrow(d, [(xs[0] + bw + 2, mid), (xs[1] - 4, mid)], c["dim"], width=3, head=13)
-        _arrow(d, [(xs[1] + bw + 2, mid), (xs[2] - 4, mid)], c["dim"], width=3, head=13, both=True)
-        _arrow(d, [(xs[2] + bw + 2, mid), (xs[3] - 4, mid)], c["dim"], width=3, head=13)
-        _arrow(d, [(xs[3] + bw + 2, mid), (xs[4] - 4, mid)], c["dim"], width=3, head=13)
-        _label(d, (xs[2] + bw + xs[3]) / 2, y0 - 32, "rewards", c, f_l)
-        _arrow(d, [(xs[4] + bw / 2, y0 + bh + 2), (xs[4] + bw / 2, 380), (xs[1] + bw / 2, 380), (xs[1] + bw / 2, y0 + bh + 4)],
-               c["purple"], width=3, head=13, dashed=True)
-        _label(d, (xs[1] + xs[4] + bw) / 2, 380, "next batch, with the updated policy", c, f_l, col=c["purple"])
+        bw, bh = 320, 200
+        X = [25, 390, 755]
+        r1, r2 = 50, 390
+        _box(d, X[0], r1, bw, bh, "Prompt row", "seed, level, family\nquestion + view 0", c, c["dim"], f_t, f_s)
+        _box(d, X[1], r1, bw, bh, "8 rollouts", "Qwen3.5-4B + LoRA,\nsampled with vLLM", c, c["blue"], f_t, f_s)
+        _box(d, X[2], r1, bw, bh, "SpatialGym", "one env per rollout,\nrun_python calls", c, c["green"], f_t, f_s)
+        _box(d, X[2], r2, bw, bh, "Advantages", "each reward vs. the\nmean of its group", c, c["orange"], f_t, f_s)
+        _box(d, X[1], r2, bw, bh, "LoRA update", "TRL GRPOTrainer,\nr = 32, lr 1e-5", c, c["purple"], f_t, f_s)
+        mid1, mid2 = r1 + bh / 2, r2 + bh / 2
+        _arrow(d, [(X[0] + bw + 2, mid1), (X[1] - 3, mid1)], c["dim"], width=3, head=13)
+        _arrow(d, [(X[1] + bw + 2, mid1), (X[2] - 3, mid1)], c["dim"], width=3, head=13, both=True)
+        _arrow(d, [(X[2] + bw / 2, r1 + bh + 2), (X[2] + bw / 2, r2 - 3)], c["dim"], width=3, head=13)
+        _label(d, X[2] + bw / 2, (r1 + bh + r2) / 2, "rewards", c, f_l)
+        _arrow(d, [(X[2] - 2, mid2), (X[1] + bw + 3, mid2)], c["dim"], width=3, head=13)
+        _arrow(d, [(X[1] + bw / 2, r2 - 2), (X[1] + bw / 2, r1 + bh + 3)], c["purple"], width=3, head=13, dashed=True)
+        _label(d, X[1] + bw / 2, (r1 + bh + r2) / 2, "next batch", c, f_l, col=c["purple"])
+        rounded(d, (X[0], r2, X[0] + bw, r2 + bh), 16, outline=c["border"], width=2)
+        d.text((X[0] + 22, r2 + 22), "THIS REPO'S RUN", font=f_l, fill=c["dim"])
+        for k, ln in enumerate(["2 prompts × 8 rollouts", "per step, 8-cell budget", "75 steps:", "0.12 → 0.35"]):
+            d.text((X[0] + 22, r2 + 60 + k * 32), ln, font=f_s if k < 3 else font(26, "Bold"),
+                   fill=c["text"] if k == 3 else c["dim"])
         _save(img, f"diagram_training_{theme}.png")
 
 
