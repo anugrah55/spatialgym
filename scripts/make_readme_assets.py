@@ -422,7 +422,107 @@ def families(level: int = 2):
         print(f"   {k}: {v['question']}")
 
 
-ALL = {"hero": hero, "episode": episode, "tools": tools, "curriculum": curriculum, "families": families}
+# ---------------------------------------------------------------- 5. charts (light + dark, for <picture>)
+THEMES = {
+    "light": dict(bg="#ffffff", fg="#1f2328", muted="#59636e", grid="#d8dee4", blue="#0969da", green="#1a7f37",
+                  orange="#bc4c00", gray="#8c959f", purple="#8250df", band="#ddf4ff"),
+    "dark": dict(bg="#0d1117", fg="#e6edf3", muted="#9198a1", grid="#30363d", blue="#58a6ff", green="#3fb950",
+                 orange="#ffa657", gray="#6e7681", purple="#d2a8ff", band="#16314f"),
+}
+
+
+def _style(plt, t):
+    plt.rcParams.update({
+        "font.family": "Helvetica Neue", "font.size": 12, "axes.edgecolor": t["grid"], "axes.labelcolor": t["muted"],
+        "xtick.color": t["muted"], "ytick.color": t["muted"], "text.color": t["fg"], "axes.facecolor": t["bg"],
+        "figure.facecolor": t["bg"], "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
+        "grid.color": t["grid"], "grid.linewidth": 0.8, "axes.axisbelow": True, "legend.frameon": False,
+    })
+
+
+def charts():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    for name, t in THEMES.items():
+        _style(plt, t)
+        # (a) every agent on the same 192 held-out episodes
+        rows = [("Guessing from the question", 0.083, t["gray"]), ("Qwen3.5-4B, untrained", 0.121, t["gray"]),
+                ("Qwen3.5-4B + GRPO (75 steps)", 0.346, t["blue"]),
+                ("Gemma-4-31B (12 cells, thinking)", 0.640, t["orange"]),
+                ("Scripted expert, agent tools only", 0.935, t["green"])]
+        fig, ax = plt.subplots(figsize=(9.6, 3.6), dpi=170)
+        ys = np.arange(len(rows))[::-1]
+        ax.barh(ys, [r[1] for r in rows], color=[r[2] for r in rows], height=0.62)
+        for y, (lab, v, _c) in zip(ys, rows):
+            ax.text(v + 0.012, y, f"{v:.2f}", va="center", fontsize=12, fontweight="bold", color=t["fg"])
+        ax.set_yticks(ys, [r[0] for r in rows], fontsize=12.5, color=t["fg"])
+        ax.set_xlim(0, 1.04)
+        ax.set_xlabel("mean score over 192 held-out episodes (levels 0-3, six task families)")
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+        fig.tight_layout()
+        fig.savefig(os.path.join(OUT, f"chart_agents_{name}.png"))
+        plt.close(fig)
+
+        # (b) every evaluated checkpoint vs total GRPO steps
+        series = [("round 1", t["blue"], [(0, .121), (75, .346)]),
+                  ("round 2, no KL", t["orange"], [(75, .346), (100, .356), (125, .294)]),
+                  ("KL 0.04 + mask", t["green"], [(75, .346), (100, .340), (125, .318), (150, .332), (175, .351)]),
+                  ("KL 0.02 + mask", t["purple"], [(75, .346), (100, .370), (125, .369), (150, .321), (175, .322)]),
+                  ("mask only, lr 5e-6", t["gray"], [(75, .346), (100, .303), (125, .357), (150, .311), (175, .310)])]
+        fig, ax = plt.subplots(figsize=(9.6, 4.4), dpi=170)
+        ax.axhspan(0.346 - 0.033, 0.346 + 0.033, color=t["band"], zorder=0, lw=0)
+        for yref, lab, col in [(0.935, "scripted expert 0.94", t["green"]), (0.640, "Gemma-4-31B 0.64", t["orange"])]:
+            ax.axhline(yref, color=col, ls=(0, (5, 4)), lw=1.3)
+            ax.text(178, yref + 0.015, lab, ha="right", va="bottom", color=col, fontsize=11)
+        for lab, col, pts in series:
+            ax.plot([p[0] for p in pts], [p[1] for p in pts], "-o", color=col, lw=2.4, ms=6, label=lab)
+        ax.text(3, 0.346 + 0.04, "±1 SE around step 75", color=t["muted"], fontsize=10)
+        ax.set_xlim(-4, 182)
+        ax.set_ylim(0, 1.0)
+        ax.set_xticks([0, 25, 50, 75, 100, 125, 150, 175])
+        ax.set_xlabel("total GRPO steps (Qwen3.5-4B, LoRA r32)")
+        ax.set_ylabel("eval score")
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=5, fontsize=10.5, labelcolor=t["fg"],
+                  handlelength=1.6, columnspacing=1.2)
+        fig.tight_layout()
+        fig.savefig(os.path.join(OUT, f"chart_training_{name}.png"))
+        plt.close(fig)
+
+        # (c) the reproduction: paper vs ours
+        fig, ax = plt.subplots(figsize=(9.6, 3.9), dpi=170)
+        bench = ["MindCube", "MMSI-Bench"]
+        vals = {"No-tool, paper": ([57.5, 37.9], None), "No-tool, ours": ([59.0, 36.0], [3.5, 3.4]),
+                "SpatialClaw, paper": ([72.8, 51.3], None), "SpatialClaw, ours": ([73.5, 53.7], [3.1, 3.6])}
+        cols = [t["gray"], t["gray"], t["blue"], t["blue"]]
+        x = np.arange(2)
+        wbar = 0.19
+        for j, ((lab, (v, se)), col) in enumerate(zip(vals.items(), cols)):
+            pos = x + (j - 1.5) * wbar * 1.08
+            paper = "paper" in lab
+            ax.bar(pos, v, wbar, color=t["bg"] if paper else col, edgecolor=col, linewidth=2, hatch="///" if paper else None,
+                   label=lab, yerr=se, error_kw=dict(ecolor=t["fg"], capsize=4, lw=1.2))
+            for p_, vv in zip(pos, v):
+                ax.text(p_, vv + (4.6 if se else 1.4), f"{vv:.1f}", ha="center", fontsize=11, fontweight="bold",
+                        color=t["fg"])
+        ax.set_xticks(x, bench, fontsize=13, color=t["fg"])
+        ax.set_ylim(0, 90)
+        ax.set_ylabel("accuracy (%)")
+        ax.grid(axis="x", visible=False)
+        ax.legend(ncol=4, loc="upper center", bbox_to_anchor=(0.5, 1.14), fontsize=11, labelcolor=t["fg"])
+        fig.tight_layout()
+        fig.savefig(os.path.join(OUT, f"chart_repro_{name}.png"))
+        plt.close(fig)
+    for f in sorted(os.listdir(OUT)):
+        if f.startswith("chart_"):
+            print(f"  docs/assets/{f}  {os.path.getsize(os.path.join(OUT, f)) / 1e3:.0f} kB")
+
+
+ALL = {"hero": hero, "episode": episode, "tools": tools, "curriculum": curriculum, "families": families,
+       "charts": charts}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
