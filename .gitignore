@@ -7,3 +7,4 @@ data/
 runs/local/
 paper/*.pdf
 trace/*.jsonl
+runs/**/train.log.gz

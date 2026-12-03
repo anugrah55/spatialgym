@@ -140,6 +140,50 @@ episodes=192, mean steps=5.3, mean looks=1.2, API cost=$0.00
 
 episodes=192, mean steps=4.8, mean looks=0.9, API cost=$0.00
 
+### eval-v5b/step100
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.25 | 0.00 | 0.62 | 0.12 | 0.21 | 0.62 | 0.31 ± 0.07 |
+| 1 | 48 | 0.15 | 0.12 | 0.75 | 0.38 | 0.42 | 0.50 | 0.39 ± 0.07 |
+| 2 | 48 | 0.26 | 0.00 | 0.12 | 0.38 | 0.44 | 0.62 | 0.30 ± 0.06 |
+| 3 | 48 | 0.22 | 0.00 | 0.38 | 0.25 | 0.16 | 0.75 | 0.29 ± 0.06 |
+
+episodes=192, mean steps=4.3, mean looks=1.4, API cost=$0.00
+
+### eval-v5b/step25
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.24 | 0.12 | 0.75 | 0.12 | 0.07 | 0.50 | 0.30 ± 0.07 |
+| 1 | 48 | 0.46 | 0.12 | 0.62 | 0.38 | 0.42 | 0.75 | 0.46 ± 0.07 |
+| 2 | 48 | 0.39 | 0.12 | 0.38 | 0.50 | 0.34 | 0.62 | 0.39 ± 0.07 |
+| 3 | 48 | 0.45 | 0.00 | 0.25 | 0.12 | 0.26 | 0.88 | 0.33 ± 0.07 |
+
+episodes=192, mean steps=4.4, mean looks=1.0, API cost=$0.00
+
+### eval-v5b/step50
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.37 | 0.12 | 0.75 | 0.38 | 0.29 | 0.38 | 0.38 ± 0.07 |
+| 1 | 48 | 0.24 | 0.12 | 0.50 | 0.38 | 0.19 | 0.50 | 0.32 ± 0.07 |
+| 2 | 48 | 0.00 | 0.12 | 0.62 | 0.38 | 0.44 | 0.62 | 0.36 ± 0.07 |
+| 3 | 48 | 0.32 | 0.00 | 0.50 | 0.38 | 0.39 | 0.88 | 0.41 ± 0.07 |
+
+episodes=192, mean steps=3.8, mean looks=1.2, API cost=$0.00
+
+### eval-v5b/step75
+
+| Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 48 | 0.24 | 0.00 | 0.50 | 0.12 | 0.28 | 0.50 | 0.27 ± 0.06 |
+| 1 | 48 | 0.26 | 0.12 | 0.38 | 0.00 | 0.51 | 0.38 | 0.27 ± 0.06 |
+| 2 | 48 | 0.24 | 0.00 | 0.62 | 0.50 | 0.34 | 0.62 | 0.39 ± 0.07 |
+| 3 | 48 | 0.30 | 0.00 | 0.25 | 0.50 | 0.29 | 0.75 | 0.35 ± 0.07 |
+
+episodes=192, mean steps=3.2, mean looks=1.1, API cost=$0.00
+
 ### eval-v5c/step100
 
 | Level | n | distance | direction_pair | closest | count | rotation | taller_pair | mean ± SE |

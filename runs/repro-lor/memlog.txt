@@ -1,0 +1,68 @@
+15:41 mem_used_gb=0 kernels=0 prog= done=0 procs=2
+15:43 mem_used_gb=0 kernels=0 prog= done=0 procs=2
+15:45 mem_used_gb=0 kernels=0 prog= done=0 procs=2
+15:46 mem_used_gb=0 kernels=0 prog= done=0 procs=2
+15:48 mem_used_gb=0 kernels=0 prog= done=0 procs=2
+15:49 mem_used_gb=1 kernels=0 prog= done=0 procs=3
+15:51 mem_used_gb=5 kernels=0 prog= done=0 procs=3
+15:52 mem_used_gb=5 kernels=0 prog= done=0 procs=3
+15:54 mem_used_gb=11 kernels=0 prog= done=0 procs=3
+15:55 mem_used_gb=13 kernels=16 prog= done=0 procs=4
+15:57 mem_used_gb=15 kernels=16 prog= done=0 procs=4
+15:58 mem_used_gb=16 kernels=16 prog= done=0 procs=4
+16:00 mem_used_gb=16 kernels=16 prog= done=0 procs=4
+16:01 mem_used_gb=16 kernels=16 prog= done=0 procs=4
+16:03 mem_used_gb=16 kernels=16 prog= done=0 procs=4
+16:04 mem_used_gb=16 kernels=16 prog= done=0 procs=4
+16:06 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:07 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:09 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:10 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:12 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:14 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:15 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:17 mem_used_gb=17 kernels=16 prog= done=0 procs=4
+16:18 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:20 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:21 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:23 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:24 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:26 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:27 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:29 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:30 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:32 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:33 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:35 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:36 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:38 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:40 mem_used_gb=18 kernels=16 prog= done=0 procs=4
+16:41 mem_used_gb=19 kernels=16 prog= done=0 procs=4
+16:43 mem_used_gb=19 kernels=16 prog= done=0 procs=4
+16:44 mem_used_gb=19 kernels=16 prog= done=0 procs=4
+16:46 mem_used_gb=19 kernels=16 prog= done=0 procs=4
+16:47 mem_used_gb=19 kernels=16 prog= done=0 procs=4
+16:49 mem_used_gb=19 kernels=16 prog= done=0 procs=4
+16:50 mem_used_gb=17 kernels=16 prog= done=1 procs=4
+16:51 mem=17 done=1 procs=4 preds=
+16:53 mem=18 done=1 procs=4 preds=4
+16:55 mem=24 done=1 procs=4 preds=9
+16:57 mem=19 done=1 procs=4 preds=17
+16:59 mem=19 done=1 procs=4 preds=22
+17:01 mem=19 done=1 procs=4 preds=27
+17:03 
+17:07 r5 mem=0 done=0 procs=2 preds=
+17:09 r5 mem=0 done=0 procs=2 preds=
+17:11 r5 mem=0 done=0 procs=2 preds=
+17:13 r5 mem=3 done=0 procs=2 preds=
+17:15 r5 mem=1 done=0 procs=3 preds=
+17:17 r5 mem=5 done=0 procs=3 preds=
+17:19 r5 mem=5 done=0 procs=3 preds=
+17:21 r5 mem=14 done=0 procs=4 preds=22
+17:23 r5 mem=16 done=0 procs=4 preds=22
+17:25 r5 mem=16 done=0 procs=4 preds=29
+17:27 r5 mem=16 done=0 procs=4 preds=33
+17:29 r5 mem=59 done=0 procs=4 preds=39
+17:31 r5 mem=17 done=0 procs=4 preds=47
+17:33 r5 mem=17 done=0 procs=4 preds=52
+17:35 r5 mem=17 done=0 procs=4 preds=60

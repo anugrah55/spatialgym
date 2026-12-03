@@ -157,8 +157,8 @@ footer{padding:30px 0 60px;color:var(--muted);font-size:14px;border-top:1px soli
     <div class="card">
       <ol class="story">
         <li><b>Round 1 (steps 0–75):</b> 0.12 → 0.35. Truncated rollouts get −0.05, which teaches the model to answer in time.</li>
-        <li><b>Round 2, no KL penalty:</b> flat at 100 steps, then drops to 0.29 at 125. Rollouts grew longer (45% truncated) and entropy fell from 0.57 to 0.31: the start of a collapse.</li>
-        <li><b>Fixes (KL 0.02–0.04, masking truncated rollouts):</b> entropy stays flat and nothing collapses, but no checkpoint beats 0.35 beyond noise.</li>
+        <li><b>Round 2, no KL penalty:</b> 0.36 at 100 steps, 0.29 at 125 (on the eval that drop is within noise, paired z = −1.2), while rollouts grew longer (45% truncated) and entropy fell from 0.57 to 0.31: the start of a collapse.</li>
+        <li><b>Fixes (KL 0.02–0.04, masking truncated rollouts):</b> entropy stays roughly flat and nothing collapses, but no checkpoint beats step 75 beyond noise (best: +0.024 ± 0.046, paired on the same seeds).</li>
         <li><b>Masking from scratch fails:</b> with truncated rollouts masked, the base model never learns to finish (58% truncated, reward flat). The truncation penalty is the signal it learns from.</li>
       </ol>
     </div>
@@ -237,6 +237,7 @@ const css=v=>`var(--${v})`;
     {name:'Round 1',c:'s2',pts:[[0,.121],[75,.346]]},
     {name:'Round 2 (no KL)',c:'s3',pts:[[75,.346],[100,.356],[125,.294]]},
     {name:'KL 0.04 + mask',c:'s4',pts:[[75,.346],[100,.340],[125,.318],[150,.332],[175,.351]]},
+    {name:'KL 0.02 + mask',c:'s1',pts:[[75,.346],[100,.370],[125,.369],[150,.321],[175,.322]]},
     {name:'mask only, lr 5e-6',c:'s5',pts:[[75,.346],[100,.303],[125,.357],[150,.311],[175,.310]]},
   ];
   const W=560,H=300,L=44,R=14,T=14,B=36,x0=0,x1=175,y0=0,y1=.45;

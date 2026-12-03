@@ -68,8 +68,25 @@ Full per-family tables: [`results/summary.md`](results/summary.md).
 
 Most of the gain is learning to finish: the base model runs out of its 8 cells without calling `answer()` in 82% of
 episodes. When the base model does answer, it scores 0.69 against 0.50 for the trained one, because it mostly answers
-the easy questions. Raising accuracy, not just completion, is what the next training round targets.
-Adapter: `anugrah55/spatialgym-qwen3.5-4b-grpo`; runs: `runs/eval-step75-8steps/`.
+the easy questions. Adapter: `anugrah55/spatialgym-qwen3.5-4b-grpo`; runs: `runs/eval-step75-8steps/`.
+
+### Continued training from step 75 (same 192 eval episodes)
+
+| Run | Change | Score after +25 / +50 / +75 / +100 steps | Best vs step 75, paired on the same seeds |
+|---|---|---|---|
+| Round 2 | no KL penalty | 0.356 / 0.294 / stopped | −0.052 ± 0.043 at +50 |
+| v5a | KL 0.04, truncated rollouts masked, lr 5e-6 | 0.340 / 0.318 / 0.332 / 0.351 | +0.005 ± 0.041 |
+| v5b | KL 0.02, masked, lr 1e-5 | 0.370 / 0.369 / 0.321 / 0.322 | +0.024 ± 0.046 |
+| v5c | masked only, lr 5e-6 | 0.303 / 0.357 / 0.311 / 0.310 | +0.011 ± 0.042 |
+| v5d | from the base model, KL 0.02 + masked | stopped near step 45: never learned to finish | – |
+
+No continued run moves the eval score beyond noise (largest paired gain z = 0.5; round 2's drop z = −1.2). The
+training logs are clearer than the eval: without KL, rollouts grew (15% → 45% truncated) and policy entropy fell
+(0.57 → 0.31), the start of a collapse; with KL 0.02-0.04 entropy stayed roughly flat. Masking truncated rollouts
+blocks learning from scratch, because the truncation penalty is the signal that teaches the base model to answer in
+time. The 4B policy plateaus near 0.35 while the scripted expert reaches 0.94 with the same tools, so the remaining
+headroom is in perception and geometry, not in the environment. Adapters: `anugrah55/spatialgym-qwen3.5-4b-grpo-v4`,
+`-v5a` ... `-v5d`; evals: `runs/eval-v4-ckpts/`, `runs/eval-v5a/` ... `runs/eval-v5c/`.
 
 ## Quick start
 
