@@ -112,7 +112,194 @@ def hero(n_frames: int = 60, W: int = 1000, H: int = 360):
     save_gif(frames, [80] * n_frames, os.path.join(OUT, "hero.gif"))
 
 
-ALL = {"hero": hero}
+# ---------------------------------------------------------------- 2. episode replay (GIF)
+def _b64img(b: str) -> Image.Image:
+    return Image.open(io.BytesIO(base64.b64decode(b))).convert("RGB")
+
+
+TOKEN = None
+
+
+def _draw_code_line(d, x, y, line, f, max_w):
+    """Minimal Python colouring: comments, strings, numbers, keywords, calls."""
+    import re
+
+    global TOKEN
+    if TOKEN is None:
+        TOKEN = re.compile(r"(#.*$)|('(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|(\b\d+(?:\.\d+)?\b)|"
+                           r"(\b(?:for|in|if|else|elif|def|return|import|from|and|or|not|while|True|False|None)\b)|"
+                           r"(\b[A-Za-z_]\w*(?=\())")
+    colours = [DIM, (165, 214, 255), (121, 192, 255), (255, 123, 114), PURPLE]
+    pos, cx = 0, x
+    segs = []
+    for m in TOKEN.finditer(line):
+        if m.start() > pos:
+            segs.append((line[pos:m.start()], TEXT))
+        g = next(i for i in range(5) if m.group(i + 1) is not None)
+        segs.append((m.group(0), colours[g]))
+        pos = m.end()
+    if pos < len(line):
+        segs.append((line[pos:], TEXT))
+    for s, col in segs:
+        w = d.textlength(s, font=f)
+        if cx + w > x + max_w:  # clip long lines with an ellipsis
+            keep = s
+            while keep and cx + d.textlength(keep + "…", font=f) > x + max_w:
+                keep = keep[:-1]
+            d.text((cx, y), keep + "…", font=f, fill=col)
+            return
+        d.text((cx, y), s, font=f, fill=col)
+        cx += w
+
+
+def _turn_of(code: str):
+    import re
+
+    m = re.search(r"look\(\s*(?:turn\s*=\s*)?(-?\d+(?:\.\d+)?)", code)
+    return float(m.group(1)) if m else None
+
+
+def episode(family: str = "count", kind: str = "win"):
+    """Replay a real held-out episode of the GRPO-trained model (data: explainer/data/episodes.json)."""
+    data = json.load(open(os.path.join(ROOT, "explainer", "data", "episodes.json")))
+    e = next(x for x in data["episodes"] if x["family"] == family and x["kind"] == kind)
+    ep, base = e["models"]["GRPO step 75"], e["models"]["Qwen3.5-4B base"]
+    W, H = 1000, 590
+    f_ui, f_ui_b, f_small = font(15, "Medium"), font(15, "Bold"), font(13, "Medium")
+    f_q, f_code, f_big = font(17, "Semibold"), font(13, mono=True), font(22, "Bold")
+    views = [_b64img(v) for v in ep["views"]]
+    turns = [0.0]
+    budget = 8
+
+    def frame(step_i, code, output, status, views_now, turns_now, highlight):
+        img = Image.new("RGB", (W, H), BG)
+        d = ImageDraw.Draw(img)
+        # window chrome
+        rounded(d, (0, 0, W - 1, 46), 0, fill=PANEL)
+        for i, col in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
+            d.ellipse((18 + i * 20, 17, 30 + i * 20, 29), fill=col)
+        d.text((88, 14), f"SpatialGym  ·  level {e['level']}  ·  {family}  ·  seed {e['seed']}", font=f_ui, fill=TEXT)
+        lbl = "GRPO-trained Qwen3.5-4B"
+        d.text((W - 20 - d.textlength(lbl, font=f_ui_b), 14), lbl, font=f_ui_b, fill=BLUE)
+        d.line((0, 46, W, 46), fill=BORDER)
+        # main view + thumbnails
+        main = views_now[highlight].resize((420, 420), Image.LANCZOS)
+        img.paste(main, (20, 62))
+        rounded(d, (19, 61, 441, 483), 6, outline=BORDER, width=2)
+        d.text((28, 68), f"view {highlight}", font=f_small, fill=(255, 255, 255))
+        # mini-map: where the camera has been (turn 0 = the first view), seen from above
+        mx, my, r = 396, 438, 30
+        d.ellipse((mx - r - 8, my - r - 8, mx + r + 8, my + r + 8), fill=(13, 17, 23))
+        d.ellipse((mx - r, my - r, mx + r, my + r), outline=(110, 118, 129), width=1)
+        d.ellipse((mx - 3, my - 3, mx + 3, my + 3), fill=(110, 118, 129))
+        for j, t in enumerate(turns_now):
+            if t is None:
+                continue
+            a = math.radians(t)
+            px, py = mx + r * math.sin(a), my + r * math.cos(a)
+            cur = j == highlight
+            if cur:
+                d.line((px, py, mx, my), fill=BLUE, width=2)
+            rr = 5 if cur else 3
+            d.ellipse((px - rr, py - rr, px + rr, py + rr), fill=BLUE if cur else (139, 148, 158))
+        x = 20
+        for j, v in enumerate(views_now[-6:]):
+            jj = len(views_now) - len(views_now[-6:]) + j
+            img.paste(v.resize((62, 62), Image.LANCZOS), (x, 500))
+            rounded(d, (x - 1, 499, x + 63, 563), 4, outline=BLUE if jj == highlight else BORDER, width=2)
+            x += 72
+        # right column: task, cell, output
+        rx, rw = 462, W - 462 - 20
+        d.text((rx, 60), "TASK", font=f_small, fill=DIM)
+        qy = 80
+        for ln in textwrap.wrap(ep["question"], 58)[:3]:
+            d.text((rx, qy), ln, font=f_q, fill=TEXT)
+            qy += 24
+        # budget pips
+        d.text((rx, qy + 8), "cells", font=f_small, fill=DIM)
+        for k in range(budget):
+            px = rx + 44 + k * 16
+            d.ellipse((px, qy + 11, px + 10, qy + 21), fill=BLUE if k < step_i else (48, 54, 61))
+        looks_used = sum(1 for t in turns_now[1:] if t is not None)
+        d.text((rx + 190, qy + 8), "looks", font=f_small, fill=DIM)
+        for k in range(6):
+            px = rx + 236 + k * 16
+            d.ellipse((px, qy + 11, px + 10, qy + 21), fill=ORANGE if k < looks_used else (48, 54, 61))
+        cy0 = qy + 40
+        d.text((rx, cy0), f"CELL {step_i}/{budget}" if step_i else "CELL", font=f_small, fill=DIM)
+        if status:
+            d.text((rx + rw - d.textlength(status, font=f_small), cy0), status, font=f_small,
+                   fill=GREEN if "done" in status else ORANGE)
+        box_top, box_bot = cy0 + 20, 420
+        rounded(d, (rx, box_top, rx + rw, box_bot), 6, fill=PANEL, outline=BORDER)
+        lines = [ln.rstrip() for ln in code.strip("\n").split("\n")]
+        while lines and not lines[0].strip():
+            lines.pop(0)
+        max_lines = (box_bot - box_top - 16) // 17
+        if len(lines) > max_lines:
+            lines = lines[:max_lines - 1] + [f"# … {len(lines) - max_lines + 1} more lines"]
+        y = box_top + 9
+        for ln in lines:
+            _draw_code_line(d, rx + 12, y, ln, f_code, rw - 24)
+            y += 17
+        d.text((rx, 432), "OUTPUT", font=f_small, fill=DIM)
+        rounded(d, (rx, 452, rx + rw, 563), 6, fill=(1, 4, 9), outline=BORDER)
+        out_lines = [ln for ln in output.split("\n") if ln.strip() and not ln.startswith("[stdout]")][:5]
+        y = 461
+        for ln in out_lines:
+            col = GREEN if ln.startswith("[answer") else (ORANGE if ln.startswith(("[new views]", "[warning]")) else DIM)
+            while ln and d.textlength(ln, font=f_code) > rw - 24:
+                ln = ln[:-2] + "…" if not ln.endswith("…") else ln[:-2] + "…"
+            d.text((rx + 12, y), ln, font=f_code, fill=col)
+            y += 19
+        return img
+
+    frames, durs = [], []
+    vnow, tnow = views[:1], turns[:1]
+    frames.append(frame(0, "# The agent sees the question and view 0.\n# Each step it writes ONE Python cell that runs\n"
+                           "# in a persistent, sandboxed kernel with tools:\n#   depth(i), points(i), to_world(i, pts),\n"
+                           "#   segment(i, text), look(turn, elevation, distance)\n# and finishes with answer(...).",
+                        "", "", vnow, tnow, 0))
+    durs.append(3800)
+    vi = 1
+    for k, st in enumerate(ep["steps"], start=1):
+        t = _turn_of(st["code"])
+        frames.append(frame(k, st["code"], "", "running…", vnow, tnow, len(vnow) - 1))
+        durs.append(1300)
+        for im in st["images"]:
+            vnow = vnow + [_b64img(im)]
+            tnow = tnow + [t]
+            vi += 1
+        done = "[answer received]" in st["output"]
+        frames.append(frame(k, st["code"], st["output"], "done" if done else "", vnow, tnow, len(vnow) - 1))
+        durs.append(2600 if st["images"] or done else 2000)
+    # result card
+    last = frames[-1].copy().convert("RGBA")
+    card = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dc = ImageDraw.Draw(card)
+    dc.rectangle((0, 0, W, H), fill=(1, 4, 9, 170))
+    rounded(dc, (150, 170, 850, 420), 14, fill=(22, 27, 34, 250), outline=(48, 54, 61, 255), width=2)
+    ok = (ep["score"] or 0) >= 0.5
+    dc.text((190, 198), ("✓  " if ok else "✗  ") + f"score {ep['score']:.2f}", font=font(34, "Heavy"),
+            fill=GREEN if ok else RED)
+    dc.text((190, 252), f"answer  {json.dumps(ep['answer'])}", font=font(15, mono=True), fill=TEXT)
+    dc.text((190, 276), f"truth   {json.dumps(ep['ground_truth'])}", font=font(15, mono=True), fill=DIM)
+    dc.line((190, 312, 810, 312), fill=(48, 54, 61, 255))
+    bs = base["score"] if not base["truncated"] else 0.0
+    dc.text((190, 326), "Same scene, untrained Qwen3.5-4B:", font=f_ui_b, fill=TEXT)
+    btxt = (f"answered {json.dumps(base['answer'])}  →  score {bs:.2f}" if base["answer"] is not None
+            else "ran out of cells without answering  →  score 0.00")
+    dc.text((190, 352), btxt, font=font(14, mono=True), fill=RED if bs < 0.5 else GREEN)
+    if family == "count" and base["answer"] is not None:  # verified in its trace: its final note double-counts
+        dc.text((190, 378), "(its final note: \"3 yellow spheres + 1 brown sphere\"; there are 2 yellow)",
+                font=f_small, fill=DIM)
+    frames.append(Image.alpha_composite(last, card).convert("RGB"))
+    durs.append(6500)
+    save_gif(frames, durs, os.path.join(OUT, f"episode_{family}.gif"), colors=256)
+    return frames
+
+
+ALL = {"hero": hero, "episode": episode}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
