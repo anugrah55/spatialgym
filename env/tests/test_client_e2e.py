@@ -1,6 +1,7 @@
 """End-to-end: start the OpenEnv server, then play episodes through the OpenEnv client over the network.
 
     cd env && .venv/bin/python tests/test_client_e2e.py
+    SPATIALGYM_URL=http://127.0.0.1:8000 .venv/bin/python tests/test_client_e2e.py   # against a running container
 """
 
 import os
@@ -25,18 +26,23 @@ def main():
     from env.client import SpatialGymEnv
     from env.models import SpatialGymAction
 
-    port = free_port()
-    srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "server.app:app", "--port", str(port)], cwd=HERE,
-                           env={**os.environ, "SPATIALGYM_PLAYGROUND": "0"},
-                           stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    url = os.environ.get("SPATIALGYM_URL")  # test an already running server (e.g. the Docker image) instead
+    srv = None
+    if not url:
+        port = free_port()
+        url = f"http://127.0.0.1:{port}"
+        srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "server.app:app", "--port", str(port)], cwd=HERE,
+                               env={**os.environ, "SPATIALGYM_PLAYGROUND": "0"},
+                               stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
+    host, port = url.split("//")[1].split(":")
     try:
         for _ in range(60):
             try:
-                socket.create_connection(("127.0.0.1", port), timeout=1).close()
+                socket.create_connection((host, int(port)), timeout=1).close()
                 break
             except OSError:
                 time.sleep(0.5)
-        with SpatialGymEnv(base_url=f"http://127.0.0.1:{port}").sync() as env:
+        with SpatialGymEnv(base_url=url).sync() as env:
             for fam in ["count", "closest", "distance"]:
                 r = env.reset(seed=123, level=1, family=fam)
                 obs = r.observation
@@ -52,8 +58,9 @@ def main():
                 assert r.done, "answer() must end the episode"
         print("E2E OK: reset / step / look / answer over the OpenEnv client")
     finally:
-        srv.terminate()
-        srv.wait(timeout=10)
+        if srv:
+            srv.terminate()
+            srv.wait(timeout=10)
 
 
 if __name__ == "__main__":

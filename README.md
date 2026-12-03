@@ -79,6 +79,29 @@ PYTHONPATH=. uvicorn server.app:app --port 8000      # OpenEnv API + playground 
 python -m spatialgym.agent --model google/gemma-4-31B-it:parasail --levels 2 --per-family 4 --out runs/x.jsonl
 ```
 
+Or with Docker (pinned versions from `env/uv.lock`; `openenv validate env` passes):
+
+```bash
+docker build -t spatialgym env && docker run -p 8000:8000 spatialgym
+```
+
+```python
+import asyncio
+from env.client import SpatialGymEnv
+from env.models import SpatialGymAction
+
+async def main():
+    env = await SpatialGymEnv.from_docker_image("spatialgym")   # starts and stops the container for you
+    r = await env.reset(seed=7, level=2, family="rotation")
+    r = await env.step(SpatialGymAction(code="answer({'direction': 'left', 'degrees': 30})"))
+    print(r.reward, r.done)
+    await env.close()
+
+asyncio.run(main())
+```
+
+End-to-end check against any running server: `SPATIALGYM_URL=http://127.0.0.1:8000 python env/tests/test_client_e2e.py`.
+
 ## Known limitations
 
 - **Counting can be partly solved without fusing views.** "Take the largest per-view count over several look()s"
