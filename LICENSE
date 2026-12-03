@@ -1,0 +1,32 @@
+SpatialGym: Proprietary License (All Rights Reserved)
+
+Copyright (c) 2026 anugrah55 (https://github.com/anugrah55). All rights reserved.
+
+This license covers everything in this repository and in the related Hugging Face repositories published by
+anugrah55 for SpatialGym: the source code, the environment, the trained model weights and adapters, the
+datasets, run logs and results, the agent trace, the documentation, and the images and animations
+(together, "the Work").
+
+1. No license is granted except as stated here. You may not copy, modify, merge, publish, distribute,
+   sublicense, sell, or create derivative works from the Work, use the Work in other projects, products or
+   research, or use the Work (including its code, data, logs or trace) to train or fine-tune any model,
+   without prior written permission from the copyright holder.
+
+2. Viewing. Because the Work is hosted publicly, you may view it through GitHub and Hugging Face as those
+   services' terms allow. Hosting the Work publicly does not grant any other right.
+
+3. Hackathon judging. The organizers and judges of the NeurIPS 2026 ML Intern Reproductions hackathon may
+   download, install, run and evaluate the Work, and reproduce its reported results, solely to judge this
+   submission. This permission does not extend to any other use.
+
+4. Asking for permission. To request any other use, open an issue at https://github.com/anugrah55/spatialgym
+   or contact anugrah55 on GitHub or Hugging Face. Permission is granted only in writing.
+
+5. Third-party material. Parts of the Work build on third-party material that remains under its own license
+   and is not covered by this one, including: SpatialClaw by NVIDIA (the patch in repro/ modifies SpatialClaw
+   code), the Qwen3.5-4B base model (Apache-2.0; the published adapters are trained on top of it), and the
+   open-source libraries listed in env/pyproject.toml, env/uv.lock and repro/env/.
+
+6. No warranty. The Work is provided "as is", without warranty of any kind, express or implied. In no event
+   shall the copyright holder be liable for any claim, damages or other liability arising from the Work or
+   its use.

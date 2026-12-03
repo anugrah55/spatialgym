@@ -7,6 +7,8 @@ sdk: gradio
 app_file: app.py
 pinned: false
 license: other
+license_name: all-rights-reserved
+license_link: https://github.com/anugrah55/spatialgym/blob/main/LICENSE
 tags:
   - openenv
   - reinforcement-learning

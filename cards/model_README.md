@@ -1,7 +1,9 @@
 ---
 base_model: Qwen/Qwen3.5-4B
 library_name: peft
-license: apache-2.0
+license: other
+license_name: all-rights-reserved
+license_link: https://github.com/anugrah55/spatialgym/blob/main/LICENSE
 tags:
   - grpo
   - trl

@@ -8,6 +8,7 @@
 [![TRL GRPO](https://img.shields.io/badge/TRL-GRPO-ff9d00?style=for-the-badge)](https://github.com/huggingface/trl)
 [![Reproduction](https://img.shields.io/badge/SpatialClaw_repro-verified-2ea44f?style=for-the-badge)](REPRO.md)
 [![Docker](https://img.shields.io/badge/docker-ready-2496ed?style=for-the-badge&logo=docker&logoColor=white)](env/Dockerfile)
+[![License](https://img.shields.io/badge/license-all_rights_reserved-cf222e?style=for-the-badge)](LICENSE)
 
 [![Explainer Space](https://img.shields.io/badge/%F0%9F%A4%97_Space-explainer-FFD21E)](https://huggingface.co/spaces/anugrah55/spatialgym)
 [![Model](https://img.shields.io/badge/%F0%9F%A4%97_Model-Qwen3.5--4B_GRPO-FFD21E)](https://huggingface.co/anugrah55/spatialgym-qwen3.5-4b-grpo)
@@ -446,6 +447,15 @@ The kernel is sandboxed: an AST check, restricted builtins, a per-cell timeout a
 - **Small-scale RL.** One 4B model, about 175 GRPO steps at most. The plateau near 0.35 could move with larger
   models, longer training or SFT warm-starts, none of which were tested.
 - **Self-play is a pilot**, run for 4 rounds.
+
+---
+
+## ⚖️ License
+
+**All rights reserved.** You may view this work, but you may not copy, modify, redistribute or reuse it, or
+train models on it, without written permission. The NeurIPS 2026 ML Intern Reproductions organizers and judges may
+download and run it to judge this submission. Third-party parts (SpatialClaw, the Qwen3.5-4B base model,
+open-source libraries) keep their own licenses. Full terms: [`LICENSE`](LICENSE). To ask for permission, open an issue.
 
 ---
 
