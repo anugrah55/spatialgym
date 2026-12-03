@@ -4,19 +4,19 @@ round 2: verified  family=closest reward=0.0 solver=[1.0, 1.0]
 round 3: rejected  family=None reward=-0.2 solver=None red cube and wall 1 overlap
 Process SpawnProcess-9:
 Traceback (most recent call last):
-  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+  File "~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
     self.run()
-  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
+  File "~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/process.py", line 108, in run
     self._target(*self._args, **self._kwargs)
-  File "/Users/anugrahsengar/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
+  File "~/code/spatialgym/env/spatialgym/kernel.py", line 264, in _worker
     msg, payload = conn.recv()
                    ^^^^^^^^^^^
-  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+  File "~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 250, in recv
     buf = self._recv_bytes()
           ^^^^^^^^^^^^^^^^^^
-  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+  File "~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
     buf = self._recv(4)
           ^^^^^^^^^^^^^
-  File "/Users/anugrahsengar/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+  File "~/.local/share/uv/python/cpython-3.12.13-macos-aarch64-none/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
     raise EOFError
 EOFError
