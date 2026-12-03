@@ -299,7 +299,130 @@ def episode(family: str = "count", kind: str = "win"):
     return frames
 
 
-ALL = {"hero": hero, "episode": episode}
+# ---------------------------------------------------------------- 3. what the tools return (tiles)
+def _session(seed: int, level: int, family: str):
+    """The kernel's own tool session, in-process: the exact arrays an agent gets (noise included)."""
+    from spatialgym import SpatialGymCore
+    from spatialgym.kernel import _Session
+
+    core = SpatialGymCore()
+    obs = core.reset(seed=seed, level=level, family=family)
+    spec = core.kernel.spec
+    core.close()
+    return _Session(spec, []), obs
+
+
+def _save(img: Image.Image, name: str):
+    p = os.path.join(OUT, name)
+    img.save(p, optimize=True)
+    print(f"  {os.path.relpath(p, ROOT)}  {img.size[0]}x{img.size[1]}  {os.path.getsize(p) / 1e3:.0f} kB")
+
+
+def tools(seed: int = 52003, level: int = 2):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    sess, obs = _session(seed, level, "count")
+    rgb = sess.renders[0].rgb
+    _save(Image.fromarray(rgb), "tool_rgb.png")
+    # depth(0): metric depth along the view axis (noisy at this level), sky = inf
+    d = sess.depth(0)
+    fin = np.isfinite(d)
+    lo, hi = np.percentile(d[fin], [1, 99])
+    cm = matplotlib.colormaps["magma_r"]
+    dv = cm(np.clip((d - lo) / (hi - lo), 0, 1))[..., :3]
+    dv[~fin] = np.array(BG) / 255
+    _save(Image.fromarray((dv * 255).astype(np.uint8)), "tool_depth.png")
+    # segment(0, word): one mask per visible instance, no identity
+    word = "sphere" if any("sphere" in o.name for o in sess.spec.scene.objects) else "cube"
+    masks = sess.segment(0, word)
+    base = rgb.astype(float) * 0.48
+    pal = [(88, 166, 255), (255, 166, 87), (63, 185, 80), (210, 168, 255), (248, 81, 73), (121, 192, 255)]
+    for j, m in enumerate(masks):
+        col = np.array(pal[j % len(pal)], float)
+        base[m["mask"]] = rgb[m["mask"]] * 0.35 + col * 0.65
+        edge = m["mask"] & ~(np.roll(m["mask"], 1, 0) & np.roll(m["mask"], -1, 0) & np.roll(m["mask"], 1, 1)
+                             & np.roll(m["mask"], -1, 1))
+        base[edge] = (255, 255, 255)
+    _save(Image.fromarray(base.astype(np.uint8)), "tool_segment.png")
+    # to_world(0, points(0)): every pixel lifted to world coordinates, seen from above
+    wp = sess.to_world(0, sess.points(0))
+    ok = np.isfinite(wp).all(-1)
+    ids = sess.renders[0].ids
+    ys, xs = np.nonzero(ok)
+    sel = (ys % 2 == 0) & (xs % 2 == 0)
+    floor = ids[ys, xs] == -1
+    fig = plt.figure(figsize=(3.84, 3.84), dpi=100, facecolor=np.array(BG) / 255)
+    ax = fig.add_axes([0.0, 0.0, 1.0, 1.0], facecolor=np.array(BG) / 255)
+    fsel = sel & floor  # the floor, dim, so the objects (and the holes the walls cast) stand out
+    ax.scatter(wp[ys[fsel], xs[fsel], 0], wp[ys[fsel], xs[fsel], 2], c=[(0.30, 0.33, 0.37)], s=0.8, marker="s",
+               linewidths=0)
+    osel = ~floor
+    ax.scatter(wp[ys[osel], xs[osel], 0], wp[ys[osel], xs[osel], 2], c=rgb[ys[osel], xs[osel]] / 255, s=2.2,
+               marker="s", linewidths=0)
+    P = wp[ys[sel], xs[sel]]
+    eye = sess.renders[0].camera.eye
+    tgt = sess.renders[0].camera.target
+    ax.plot([eye[0]], [eye[2]], marker="o", ms=7, color=np.array(BLUE) / 255)
+    ax.annotate("", xy=(eye[0] + (tgt[0] - eye[0]) * 0.35, eye[2] + (tgt[2] - eye[2]) * 0.35),
+                xytext=(eye[0], eye[2]), arrowprops=dict(arrowstyle="->", color=np.array(BLUE) / 255, lw=1.8))
+    ax.text(eye[0], eye[2] + 0.55, "camera", color=np.array(BLUE) / 255, ha="center", fontsize=9)
+    xr = (min(P[:, 0].min(), eye[0]) - 0.6, max(P[:, 0].max(), eye[0]) + 0.6)
+    zr = (min(P[:, 2].min(), eye[2]) - 0.9, max(P[:, 2].max(), eye[2]) + 0.6)
+    span = max(xr[1] - xr[0], zr[1] - zr[0]) / 2
+    cx_, cz_ = sum(xr) / 2, sum(zr) / 2
+    ax.set_xlim(cx_ - span, cx_ + span)
+    ax.set_ylim(cz_ + span, cz_ - span)  # z towards the viewer at the bottom, like the camera image
+    ax.set_aspect("equal")
+    ax.axis("off")
+    p = os.path.join(OUT, "tool_world.png")
+    fig.savefig(p, facecolor=fig.get_facecolor())
+    plt.close(fig)
+    print(f"  {os.path.relpath(p, ROOT)}")
+    # look(turn=120): a brand-new rendered view
+    idx = sess._look(120, 30, 7.0)
+    _save(Image.fromarray(sess.renders[idx].rgb), "tool_look.png")
+    meta = {"seed": seed, "level": level, "segment_word": word, "n_masks": len(masks),
+            "depth_range_m": [round(float(lo), 2), round(float(hi), 2)],
+            "question": obs["text"].split("TASK: ")[1].split("\n")[0]}
+    json.dump(meta, open(os.path.join(OUT, "tools.json"), "w"), indent=1)
+    print("  ", meta)
+
+
+# ---------------------------------------------------------------- 4. curriculum + task family tiles
+def curriculum():
+    info = {}
+    for lv in range(4):
+        scene, task = sample_task(50000 + 1000 * lv, lv, "count")
+        _save(Image.fromarray(render(scene, task.initial_views[0]).rgb), f"level_{lv}.png")
+        info[lv] = {"objects": LEVELS[lv]["scene"].n_objects, "walls": LEVELS[lv]["scene"].n_walls,
+                    "tools": LEVELS[lv]["tools"], "question": task.question}
+    json.dump(info, open(os.path.join(OUT, "levels.json"), "w"), indent=1)
+
+
+def families(level: int = 2):
+    from spatialgym.tasks import FAMILIES
+
+    info = {}
+    for k, fam in enumerate(FAMILIES):  # one held-out eval seed per family, so every tile is a different scene
+        scene, task = sample_task(50000 + 1000 * level + k, level, fam)
+        ims = [Image.fromarray(render(scene, c).rgb) for c in task.initial_views]
+        if len(ims) == 1:
+            tile = ims[0]
+        else:  # rotation: the two views side by side
+            tile = Image.new("RGB", (384 * 2 + 8, 384), BG)
+            for j, im in enumerate(ims[:2]):
+                tile.paste(im, (j * 392, 0))
+        _save(tile, f"family_{fam}.png")
+        info[fam] = {"question": task.question, "answer_format": task.answer_format, "truth": task.gt}
+    json.dump(info, open(os.path.join(OUT, "families.json"), "w"), indent=1, default=str)
+    for k, v in info.items():
+        print(f"   {k}: {v['question']}")
+
+
+ALL = {"hero": hero, "episode": episode, "tools": tools, "curriculum": curriculum, "families": families}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)

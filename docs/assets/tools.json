@@ -1,0 +1,11 @@
+{
+ "seed": 52003,
+ "level": 2,
+ "segment_word": "sphere",
+ "n_masks": 2,
+ "depth_range_m": [
+  3.93,
+  11.85
+ ],
+ "question": "How many spheres and how many cubes are there in the whole scene? Some may be hidden from the first view."
+}

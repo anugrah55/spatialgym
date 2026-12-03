@@ -1,0 +1,48 @@
+{
+ "distance": {
+  "question": "Measured between the centres of their footprints on the floor, (1) what is the distance in metres between the black cylinder and the cyan plank, and (2) between the purple sphere and the yellow sphere?",
+  "answer_format": "a list of two numbers in metres, in the order asked, e.g. answer([2.4, 1.1])",
+  "truth": [
+   3.2886737957337315,
+   5.2575603799547475
+  ]
+ },
+ "direction_pair": {
+  "question": "Imagine you are standing at the red plank and facing the cyan cylinder. For each of the orange plank and the green cylinder, say whether it is front-left, front-right, back-left or back-right of you.",
+  "answer_format": "a dict from object name to direction, e.g. answer({\"orange plank\": \"back-left\", \"green cylinder\": \"front-right\"})",
+  "truth": {
+   "orange plank": "back-right",
+   "green cylinder": "front-left"
+  }
+ },
+ "closest": {
+  "question": "Which object is closest to the black plank (centre to centre, measured on the floor)?",
+  "answer_format": "the object name, e.g. answer(\"purple sphere\")",
+  "truth": "yellow plank"
+ },
+ "count": {
+  "question": "How many spheres and how many cubes are there in the whole scene? Some may be hidden from the first view.",
+  "answer_format": "a dict, e.g. answer({\"spheres\": 2, \"cubes\": 1})",
+  "truth": {
+   "spheres": 3,
+   "cubes": 1
+  }
+ },
+ "rotation": {
+  "question": "You are given two views of the same scene. The camera orbited around the scene centre between view 0 and view 1, at the same height and distance. By how many degrees did it orbit, and in which direction as seen from above (clockwise or counterclockwise)?",
+  "answer_format": "a dict, e.g. answer({\"degrees\": 75, \"direction\": \"clockwise\"})",
+  "truth": {
+   "degrees": 156.50337447299162,
+   "direction": "counterclockwise"
+  }
+ },
+ "taller_pair": {
+  "question": "Answer three comparisons about real-world height (not how tall they look in the image): which is taller, the blue cube or the yellow plank?; which is taller, the orange plank or the yellow plank?; which is taller, the yellow plank or the pink cylinder?",
+  "answer_format": "a dict from comparison to the taller object, e.g. answer({\"blue cube vs yellow plank\": \"...\", \"orange plank vs yellow plank\": \"...\", \"yellow plank vs pink cylinder\": \"...\"})",
+  "truth": {
+   "blue cube vs yellow plank": "blue cube",
+   "orange plank vs yellow plank": "orange plank",
+   "yellow plank vs pink cylinder": "pink cylinder"
+  }
+ }
+}

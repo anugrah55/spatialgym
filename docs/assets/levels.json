@@ -1,0 +1,26 @@
+{
+ "0": {
+  "objects": 4,
+  "walls": 0,
+  "tools": "oracle",
+  "question": "How many cubes and how many cylinders are there in the whole scene? Some may be hidden from the first view."
+ },
+ "1": {
+  "objects": 5,
+  "walls": 1,
+  "tools": "noisy",
+  "question": "How many cylinders and how many spheres are there in the whole scene? Some may be hidden from the first view."
+ },
+ "2": {
+  "objects": 7,
+  "walls": 2,
+  "tools": "noisy",
+  "question": "How many planks and how many spheres are there in the whole scene? Some may be hidden from the first view."
+ },
+ "3": {
+  "objects": 8,
+  "walls": 3,
+  "tools": "noisy",
+  "question": "How many spheres and how many planks are there in the whole scene? Some may be hidden from the first view."
+ }
+}
