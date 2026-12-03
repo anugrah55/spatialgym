@@ -521,8 +521,63 @@ def charts():
             print(f"  docs/assets/{f}  {os.path.getsize(os.path.join(OUT, f)) / 1e3:.0f} kB")
 
 
+# ---------------------------------------------------------------- 6. active perception: the agent's camera path
+def flight(n_between: int = 12, S: int = 400):
+    """Fly between the exact poses the trained agent chose with look() in the counting episode.
+    look() orbits the scene centre, and view 0 sits at turn 0 on the same orbit, so the keyframes are exact."""
+    data = json.load(open(os.path.join(ROOT, "explainer", "data", "episodes.json")))
+    e = next(x for x in data["episodes"] if x["family"] == "count" and x["kind"] == "win")
+    scene, task = sample_task(e["seed"], e["level"], "count")
+    c0 = task.initial_views[0]
+    rel = c0.eye - c0.target
+    dist0 = float(np.linalg.norm(rel))
+    el0 = float(np.degrees(np.arcsin(rel[1] / dist0)))
+    keys = [(0.0, el0, dist0, "view 0  (given)")]
+    for k, st in enumerate(e["models"]["GRPO step 75"]["steps"], start=1):
+        t = _turn_of(st["code"])
+        if t is not None:
+            keys.append((t, 25.0, 6.5, f"view {len(keys)}  ·  cell {k}: look(turn={t:g})"))
+    f_lab, f_small = font(16, "Semibold"), font(13, "Medium")
+
+    def draw(turn, el, dist, label, visited):
+        cam = orbit_camera(turn, el, dist, width=S, height=S)
+        img = Image.fromarray(render(scene, cam).rgb).convert("RGBA")
+        ov = Image.new("RGBA", (S, S))
+        d = ImageDraw.Draw(ov)
+        tw = d.textlength(label, font=f_lab)
+        rounded(d, (10, 10, 30 + tw, 42), 10, fill=(13, 17, 23, 205))
+        d.text((20, 16), label, font=f_lab, fill=(255, 255, 255, 255))
+        mx, my, r = S - 52, S - 52, 30
+        d.ellipse((mx - r - 10, my - r - 10, mx + r + 10, my + r + 10), fill=(13, 17, 23, 215))
+        d.ellipse((mx - r, my - r, mx + r, my + r), outline=(139, 148, 158, 255), width=1)
+        for vt in visited:
+            a = math.radians(vt)
+            px, py = mx + r * math.sin(a), my + r * math.cos(a)
+            d.ellipse((px - 3, py - 3, px + 3, py + 3), fill=(139, 148, 158, 255))
+        a = math.radians(turn)
+        px, py = mx + r * math.sin(a), my + r * math.cos(a)
+        d.line((px, py, mx, my), fill=BLUE + (255,), width=2)
+        d.ellipse((px - 5, py - 5, px + 5, py + 5), fill=BLUE + (255,))
+        return Image.alpha_composite(img, ov).convert("RGB")
+
+    frames, durs, visited = [], [], []
+    for i, (t, el, dist, lab) in enumerate(keys):
+        if i > 0:
+            t0, el_0, d0, _ = keys[i - 1]
+            dt = ((t - t0 + 180) % 360) - 180  # shortest way round
+            for s in range(1, n_between):
+                u = s / n_between
+                u = u * u * (3 - 2 * u)  # ease in and out
+                frames.append(draw(t0 + dt * u, el_0 + (el - el_0) * u, d0 + (dist - d0) * u, lab, visited))
+                durs.append(70)
+        visited.append(t)
+        frames.append(draw(t, el, dist, lab, visited))
+        durs.append(1500 if i < len(keys) - 1 else 2600)
+    save_gif(frames, durs, os.path.join(OUT, "camera_flight.gif"), colors=200)
+
+
 ALL = {"hero": hero, "episode": episode, "tools": tools, "curriculum": curriculum, "families": families,
-       "charts": charts}
+       "charts": charts, "flight": flight}
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
