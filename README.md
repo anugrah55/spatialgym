@@ -11,6 +11,7 @@
 [![License](https://img.shields.io/badge/license-all_rights_reserved-cf222e?style=for-the-badge)](LICENSE)
 
 [![Explainer Space](https://img.shields.io/badge/%F0%9F%A4%97_Space-explainer-FFD21E)](https://huggingface.co/spaces/anugrah55/spatialgym)
+[![OpenEnv package](https://img.shields.io/badge/%F0%9F%A4%97_Dataset-OpenEnv_package-FFD21E)](https://huggingface.co/datasets/anugrah55/spatialgym-env)
 [![Model](https://img.shields.io/badge/%F0%9F%A4%97_Model-Qwen3.5--4B_GRPO-FFD21E)](https://huggingface.co/anugrah55/spatialgym-qwen3.5-4b-grpo)
 [![Runs](https://img.shields.io/badge/%F0%9F%A4%97_Dataset-all_runs_and_logs-FFD21E)](https://huggingface.co/datasets/anugrah55/spatialgym-runs)
 [![Agent trace](https://img.shields.io/badge/%F0%9F%A4%97_Dataset-agent_trace-FFD21E)](https://huggingface.co/datasets/anugrah55/spatialgym-agent-trace)
