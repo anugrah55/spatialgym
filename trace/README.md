@@ -3,6 +3,7 @@ license: other
 license_name: all-rights-reserved
 license_link: https://github.com/anugrah55/spatialgym/blob/main/LICENSE
 tags:
+  - format:agent-traces
   - agent-trace
   - claude-code
 ---
