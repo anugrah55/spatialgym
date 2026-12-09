@@ -1,0 +1,48 @@
+{
+ "paper": "SpatialClaw: Rethinking Action Interface for Agentic Spatial Reasoning",
+ "arxiv": "2606.13673",
+ "claim": "Table 2, Gemma4-31B backbone",
+ "verdict": "verified",
+ "model": "Gemma-4-31B-IT FP8 (prithivMLmods/gemma-4-31B-it-FP8), self-hosted vLLM with the paper's launcher settings",
+ "results": [
+  {
+   "benchmark": "MindCube",
+   "interface": "No-tool",
+   "paper": 57.5,
+   "ours": 59.0,
+   "n": 200,
+   "correct": 118
+  },
+  {
+   "benchmark": "MindCube",
+   "interface": "SpatialClaw (multi-step code)",
+   "paper": 72.8,
+   "ours": 73.5,
+   "n": 200,
+   "correct": 147
+  },
+  {
+   "benchmark": "MMSI-Bench",
+   "interface": "No-tool",
+   "paper": 37.9,
+   "ours": 36.0,
+   "n": 200,
+   "correct": 72
+  },
+  {
+   "benchmark": "MMSI-Bench",
+   "interface": "SpatialClaw (multi-step code)",
+   "paper": 51.3,
+   "ours": 53.7,
+   "n": 188,
+   "correct": 101
+  }
+ ],
+ "not_run": [
+  "Single-pass code",
+  "Structured tool-call",
+  "the 18 other benchmarks of the 20-benchmark average"
+ ],
+ "scale": "first 200 of the paper's seed-42 1,000-sample subsets",
+ "logs": "https://huggingface.co/datasets/anugrah55/spatialclaw-repro"
+}
